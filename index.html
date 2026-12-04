@@ -524,6 +524,14 @@ html.escala .calidra{margin:0 18px 0 auto}
 .autor .sello-ok svg{width:58%;height:58%}
 .aprobacion small{color:var(--ok)!important}
 @media (max-width:1000px){ html:not(.escala) .sep-cred{display:none} html:not(.escala) .derecha .credito{flex:1 1 100%;justify-content:flex-end} }
+/* ---- Acceso a la historia del proyecto (botón RPF) ---- */
+.autor button.sello-rpf{padding:0;cursor:pointer;font-family:"Barlow Condensed",sans-serif;font-weight:700;transition:transform .15s,box-shadow .15s}
+.autor button.sello-rpf:hover{transform:scale(1.08);border-color:var(--accent);box-shadow:0 0 22px rgba(255,200,58,.75),inset 0 0 10px rgba(255,200,58,.35)}
+dialog#dlgRPF{border:1px solid rgba(255,200,58,.45);border-radius:12px;padding:18px 20px;max-width:340px;width:calc(100% - 32px);background:var(--surface);color:var(--ink);box-shadow:0 0 40px rgba(255,200,58,.2)}
+dialog#dlgRPF::backdrop{background:rgba(2,6,14,.7);backdrop-filter:blur(2px)}
+#formRPF{display:grid;gap:8px}
+#formRPF h2{font:700 1.1rem/1.2 "Barlow Condensed","Arial Narrow",sans-serif;margin:0;color:var(--accent)}
+#formRPF input{font:inherit;font-size:1rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface2);color:var(--ink);letter-spacing:.2em}
 </style>
 </head>
 <body>
@@ -581,7 +589,7 @@ html.escala .calidra{margin:0 18px 0 auto}
           <div class="nombre">Ing. René Pascual Fuentes</div>
           <div class="cargo">Ingeniero Industrial · Ingeniero de Procesos</div>
         </div>
-        <div class="sello" aria-hidden="true">RPF</div>
+        <button type="button" class="sello sello-rpf" id="btnRPF" title="Historia del proyecto (requiere contraseña)" aria-label="Abrir historia del proyecto">RPF</button>
       </div>
       <span class="sep-cred" aria-hidden="true"></span>
       <div class="credito aprobacion">
@@ -760,6 +768,16 @@ html.escala .calidra{margin:0 18px 0 auto}
         <button type="button" id="ctdCancelar">Cancelar</button>
         <button type="submit" class="btn-prim" id="ctdGuardar">Guardar</button>
       </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlgRPF" aria-labelledby="rpfTitulo">
+    <form method="dialog" id="formRPF">
+      <h2 id="rpfTitulo">Historia del proyecto</h2>
+      <p class="sub">Escribe la contraseña para entrar.</p>
+      <input type="password" id="rpfClave" inputmode="numeric" autocomplete="off" aria-label="Contraseña">
+      <p class="sub" id="rpfMsg" role="alert"></p>
+      <div class="ctd-botones"><span class="sep"></span><button type="button" id="rpfCancelar">Cancelar</button><button type="submit" class="btn-prim">Entrar</button></div>
     </form>
   </dialog>
 
@@ -1783,6 +1801,21 @@ document.addEventListener("keydown", e => {
 });
 
 aplicarSeleccion();
+</script>
+<script>
+// Botón RPF: pide contraseña y abre la historia del proyecto (https://ingprocesos-test.github.io/monitoreo/historia)
+(function () {
+  const CLAVE_HISTORIA = "12345";
+  const d = document.getElementById("dlgRPF"), c = document.getElementById("rpfClave"), m = document.getElementById("rpfMsg");
+  document.getElementById("btnRPF").addEventListener("click", e => { e.stopPropagation(); c.value = ""; m.textContent = ""; d.showModal(); c.focus(); });
+  document.getElementById("rpfCancelar").onclick = () => d.close();
+  document.getElementById("formRPF").addEventListener("submit", e => {
+    e.preventDefault();
+    if (c.value !== CLAVE_HISTORIA) { m.textContent = "Contraseña incorrecta."; c.select(); return; }
+    try { sessionStorage.setItem("rpf_ok", "1"); } catch (err) {}
+    d.close(); location.href = "https://ingprocesos-test.github.io/monitoreo/historia";
+  });
+})();
 </script>
 </body>
 </html>
