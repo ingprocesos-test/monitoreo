@@ -712,13 +712,13 @@ dialog#dlgRPF::backdrop{background:rgba(2,6,14,.7);backdrop-filter:blur(2px)}
         <p title="Barras: promedio por bloque de minutos · puntos rojos: abajo de la meta · verdes: cumple · línea amarilla: minuto elegido">Barras: promedio por bloque de minutos · puntos rojos: abajo de la meta · verdes: cumple · línea amarilla: minuto elegido</p>
         <div class="chartbox"><canvas id="tendencia"></canvas></div>
       </section>
-      <section class="panel hidden" id="panelVivoGraf" aria-label="Cumplimiento en vivo">
+      <section class="panel" id="pHoras" aria-label="Curvas granulométricas cada 60 minutos con material">
         <div class="panel-head">
-          <h2><svg class="ic"><use href="#i-pulso"/></svg>CUMPLIMIENTO EN VIVO · ÚLTIMOS 30 MIN</h2>
-          <div class="estado-cumpl" id="estadoVivo"></div>
+          <h2><svg class="ic"><use href="#i-curva"/></svg>CURVAS C/60 MIN CON MATERIAL</h2>
+          <div class="estado-cumpl" id="estadoHoras"></div>
         </div>
-        <p>Barras: peso est. cada 30 s · línea: conteo · datos cada 3 s</p>
-        <div class="chartbox"><canvas id="grafVivo"></canvas></div>
+        <p title="Cada curva es el promedio del % peso estimado de 60 minutos acumulados con la banda CON MATERIAL (paro, vacío y sin señal no cuentan). Línea roja: curva ideal fija.">Promedio % peso est. de cada 60 min acumulados CON MATERIAL (paro, vacío y lecturas solo de 1/4" no cuentan) · línea roja: curva ideal</p>
+        <div class="chartbox"><canvas id="curvasHora"></canvas></div>
       </section>
       <section class="panel calidad" aria-label="Calidad estimada por color">
         <div class="panel-head">
@@ -988,7 +988,7 @@ async function cargar(mantenerFinal) {
       $("vacio").classList.add("hidden"); $("contenido").classList.remove("hidden", "solo-imagen");
       if (mantenerFinal && !estabaAlFinal && horaAntes) idx = Math.max(0, filas.findIndex(f => f.hora === horaAntes));
       else idx = filas.length - 1;
-      calcularRango(); dibujarTira(); dibujarTendencia(); dibujarCalidad(); seleccionar(idx);
+      calcularRango(); dibujarTira(); dibujarTendencia(); dibujarCalidad(); dibujarCurvasHora(); seleccionar(idx);
     }
     const ahora = new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
     $("estado").textContent = `${filas.length} minutos con registro · actualizado ${ahora}`;
@@ -1013,7 +1013,7 @@ function mostrarVacio(fecha) {
   $("reloj").textContent = "--:--";
   const c = $("strip"); c.getContext("2d").clearRect(0, 0, c.width, c.height);
   $("cursor").style.left = "0%";
-  calcularRango();
+  calcularRango(); dibujarCurvasHora();
 }
 
 // ---------- Resumen del día ----------
@@ -1233,7 +1233,7 @@ const mmCorto = t => t.startsWith("<") ? "<" + parseFloat(t.slice(1)) : String(p
 // Promedio del día de producción (07:00) hasta el minuto elegido, solo minutos con material
 let grafProm = null;
 function promedioCurva() {
-  const hasta = filas.slice(0, idx + 1).filter(conMaterialFila);
+  const hasta = filas.slice(0, idx + 1).filter(curvaValida);
   const prom = {};
   MALLAS.forEach(m => ["peso_est_", "conteo_"].forEach(p => {
     const v = hasta.map(f => num(f[p + m[0]])).filter(x => x !== null);
@@ -1245,11 +1245,90 @@ function dibujarPromedio() {
   const f = filas[idx]; if (!f) return;
   const { prom, n } = promedioCurva();
   $("subProm").textContent = `% retenido por malla · 07:00 a ${f.hora}`;
-  $("notaProm").textContent = n ? `Promedio de ${n} min con material (sin vacío ni paro)` : "Todavía no hay minutos con material en este día";
+  $("notaProm").textContent = n ? `Promedio de ${n} min con rocas (sin vacío, paro ni lecturas solo de 1/4")` : "Todavía no hay minutos con material en este día";
   grafProm = dibujarCurvaEn("curvaProm", grafProm, prom);
 }
 
-function dibujarCurva(f) { graf1 = dibujarCurvaEn("curva", graf1, f); }
+// ---- Lecturas falsas: solo marcan 1/4" y/o finos (de 5" a 1/2" todo en 0) = no pasan rocas ----
+// Esos minutos no se grafican en la curva en línea y no entran al promedio ni a las curvas de 60 min.
+const MALLAS_ROCA = MALLAS.filter(m => m[0] !== "1_4in" && m[0] !== "FINOS");   // 5" a 1/2"
+const UMBRAL_ROCA = 0.5;   // % mínimo (peso o conteo) entre 5" y 1/2" para considerar que sí pasan rocas
+const soloFinos = f => {
+  if (!f || !hayRocas(f)) return false;
+  const suma = p => MALLAS_ROCA.reduce((t, m) => t + (num(f[p + m[0]]) || 0), 0);
+  return suma("peso_est_") < UMBRAL_ROCA && suma("conteo_") < UMBRAL_ROCA;
+};
+const curvaValida = f => conMaterialFila(f) && !soloFinos(f);
+
+function dibujarCurva(f) {
+  if (soloFinos(f)) {
+    $("foto").textContent = 'Sin rocas: lectura solo en 1/4" y finos · no se grafica ni se promedia';
+    graf1 = dibujarCurvaEn("curva", graf1, {}); return;
+  }
+  graf1 = dibujarCurvaEn("curva", graf1, f);
+}
+
+// ---------- Curvas granulométricas cada 60 minutos acumulados CON MATERIAL (solo % peso) ----------
+// Se suman solo los minutos con la banda en estado CON MATERIAL. Al juntar 60 se guarda el promedio
+// de esos 60 minutos como una curva y se empieza a juntar la siguiente. Ej.: arranca 08:00 y hay
+// 2 min de paro -> la curva se cierra a las 09:02. Si no se juntan 60 min, esa curva no se dibuja.
+const MIN_BLOQUE = 60;
+// Curva ideal fija (% retenido por peso): 80 % entre 4", 3" y 2" con el pico en 3";
+// el 20 % restante se reparte simétrico (5" = 1 1/2") y bajando hasta finos. Suma 100 %.
+const CURVA_IDEAL = { "5in": 7, "4in": 25, "3in": 30, "2in": 25, "1_5in": 7, "1in": 3, "3_4in": 1.5, "1_2in": 0.8, "1_4in": 0.4, "FINOS": 0.3 };
+const COLORES_HORA = ["#2F8CFF", "#25E281", "#FFC83A", "#9B7BFF", "#1ED8FF", "#FF8A3D", "#FF6FD8", "#B6F03A", "#EAF3FF", "#2EC4B6", "#C08BFF", "#FFE08A"];
+let grafHoras = null;
+function curvasPorHora() {
+  const curvas = []; let tramo = [];
+  filas.forEach(f => {
+    if (estadoFila(f) !== "CON_MATERIAL" || soloFinos(f)) return;   // paro, vacío, sin señal o solo 1/4": no suman
+    tramo.push(f);
+    if (tramo.length < MIN_BLOQUE) return;
+    const prom = {};
+    MALLAS.forEach(m => { const v = tramo.map(x => num(x["peso_est_" + m[0]])).filter(x => x !== null);
+      prom[m[0]] = v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10 : null; });
+    curvas.push({ ini: hhmm(tramo[0]._m), fin: hhmm(f._m + 1), prom });
+    tramo = [];
+  });
+  return { curvas, enCurso: tramo.length };
+}
+function dibujarCurvasHora() {
+  const { curvas, enCurso } = curvasPorHora();
+  const movil = innerWidth < 600;
+  const labels = MALLAS.map(m => movil ? m[1] : [m[1], mmCorto(m[2]) + "mm"]);
+  const datasets = [{ label: "Ideal", data: MALLAS.map(m => CURVA_IDEAL[m[0]]), borderColor: css("--meta"), backgroundColor: css("--meta"),
+    borderWidth: 3.2, pointRadius: 0, tension: .35, fill: false, order: 0 }];
+  curvas.forEach((c, i) => {
+    const col = COLORES_HORA[i % COLORES_HORA.length], ult = i === curvas.length - 1;
+    datasets.push({ label: c.fin, ini: c.ini, data: MALLAS.map(m => c.prom[m[0]]), borderColor: col, backgroundColor: col,
+      borderWidth: ult ? 2.6 : 1.6, pointRadius: ult ? 2.6 : 1.6, tension: .3, fill: false, order: 1 });
+  });
+  $("estadoHoras").innerHTML = `<span class="mal">— Ideal</span>` +
+    (curvas.length ? `<span class="ok">${curvas.length} curva${curvas.length > 1 ? "s" : ""} · últ. ${curvas[curvas.length - 1].fin}</span>`
+                   : `<span class="gris">Aún sin 60 min con material</span>`) +
+    `<span class="gris">en curso: ${enCurso}/${MIN_BLOQUE} min</span>`;
+  const vals = datasets.flatMap(d => d.data).filter(v => v !== null && v !== undefined);
+  const tope = Math.min(100, Math.max(40, Math.ceil((Math.max(0, ...vals) + 4) / 10) * 10));
+  const paso = tope <= 60 ? 10 : 20;
+  const leyenda = { display: true, position: movil ? "bottom" : "right",
+    labels: { color: css("--ink"), font: { size: 9.5 }, boxWidth: 8, boxHeight: 8, pointStyleWidth: 8, padding: 4 } };
+  if (grafHoras) {
+    grafHoras.data = { labels, datasets };
+    grafHoras.options.scales.y.max = tope; grafHoras.options.scales.y.ticks.stepSize = paso;
+    grafHoras.options.plugins.legend = leyenda; grafHoras.update("none"); return;
+  }
+  grafHoras = new Chart($("curvasHora"), {
+    type: "line", data: { labels, datasets },
+    options: { responsive: true, maintainAspectRatio: false, animation: false,
+      interaction: { mode: "index", intersect: false },
+      layout: { padding: { top: 6, right: 4, left: 0, bottom: 0 } },
+      scales: { y: { min: 0, max: tope, ticks: { color: css("--muted"), stepSize: paso, callback: v => v + "%" }, grid: { color: css("--line") } },
+                x: { ticks: { color: css("--muted"), font: { size: 8.8 }, maxRotation: 0, autoSkip: false, padding: 1 }, grid: { display: false } } },
+      plugins: { legend: leyenda,
+        tooltip: { callbacks: { title: it => it.length ? it[0].label.replace(",", " · ") : "",
+          label: c => `${c.dataset.label === "Ideal" ? "Ideal" : c.dataset.ini + " a " + c.dataset.label}: ${c.parsed.y ?? "—"} %` } } } }
+  });
+}
 
 function dibujarCurvaEn(lienzo, graf, f) {
   const datos = {
@@ -1401,7 +1480,7 @@ function dibujarCalidad() {
 }
 
 // ---------- En vivo (imagen y datos cada 3 s) ----------
-let grafVivo = null, timerImg = null, timerVivo = null;
+let timerImg = null, timerVivo = null;
 // Convierte "AAAA-MM-DD HH:MM:SS" a milisegundos (así funciona aunque cruce la medianoche)
 const msDe = t => { const m = /(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2}):(\d{2})/.exec(t || "");
   return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() : null; };
@@ -1409,7 +1488,7 @@ const hm = ms => { const d = new Date(ms); return `${String(d.getHours()).padSta
 const hms = ms => hm(ms) + ":" + String(new Date(ms).getSeconds()).padStart(2, "0");
 function acomodarMedia() {
   $("tablero").classList.toggle("sin-vivo", $("panelImagen").classList.contains("hidden"));
-  $("fila3").classList.toggle("sin-vivo", $("panelVivoGraf").classList.contains("hidden"));
+  $("fila3").classList.remove("sin-vivo");   // las 6 gráficas siempre visibles
 }
 const buscarCol = (fila, ...partes) => Object.keys(fila).find(k => partes.every(p => k.toLowerCase().includes(p)));
 
@@ -1439,66 +1518,11 @@ async function cargarImagen() {
   } catch (e) { /* si aún no existe la pestaña, no se muestra */ }
 }
 
-async function cargarVivo() {
-  try {
-    const r = await consultar(BANDAS[$("banda").value], { sheet: "en_vivo" }, "select *");
-    if (!r.length) return;
-    const ej = r[r.length - 1];
-    const cT = ej.fecha_hora !== undefined ? "fecha_hora" : (buscarCol(ej, "fecha") || buscarCol(ej, "hora"));
-    const cP = buscarCol(ej, "cumpl", "peso"), cC = buscarCol(ej, "cumpl", "conteo");
-    const cCa = buscarCol(ej, "caco3"), cMg = buscarCol(ej, "mgco3");
-    const cEst = buscarCol(ej, "estado_banda"), cTon = buscarCol(ej, "toneladas");
-    if (!cT || !cP) return;
-    const pts = r.map(f => ({ s: msDe(f[cT]), p: num(f[cP]), c: cC ? num(f[cC]) : null })).filter(x => x.s !== null).sort((a, b) => a.s - b.s);
-    if (!pts.length) return;
-    const fin = pts[pts.length - 1].s, ini = fin - VIVO_MIN * 60000;
-    const vis = pts.filter(x => x.s >= ini);
-    $("panelVivoGraf").classList.remove("hidden"); acomodarMedia();
-
-    const ult = vis[vis.length - 1];
-    const linea = (n, v) => v === null ? `<span class="gris">${n}: —</span>` :
-      `<span class="${v >= META ? "ok" : "mal"}">${n}: ${Math.round(v)}% ${v >= META ? "CUMPLE" : "NO CUMPLE"}</span>`;
-    const ultFila = r[r.length - 1], ca = cCa ? num(ultFila[cCa]) : null, mg = cMg ? num(ultFila[cMg]) : null;
-    const estV = cEst ? estadoBanda(ultFila[cEst]) : "", tonV = cTon ? num(ultFila[cTon]) : null;
-    $("estadoVivo").innerHTML = (estV ? tagEstado(estV) : "") + linea("Peso est.", ult.p) + linea("Conteo", ult.c) +
-      (tonV !== null ? `<span class="gris">${Math.round(tonV)} t/h</span>` : "") +
-      (ca !== null ? `<span class="caco3">CaCO₃ ${ca.toFixed(1)}%</span><span class="mgco3">MgCO₃ ${mg === null ? "—" : mg.toFixed(1) + "%"}</span>` : "") +
-      `<span class="gris">${hms(ult.s)}</span>`;
-
-    const conHuecos = campo => { const out = []; let prev = null;
-      vis.forEach(x => { if (prev !== null && x.s - prev > 15000) out.push({ x: prev + 1, y: null }); out.push({ x: x.s, y: x[campo] }); prev = x.s; });
-      return out; };
-    const B = 30000, grp = new Map();
-    vis.forEach(x => { const k = Math.floor(x.s / B) * B; const o = grp.get(k) || { p: 0, np: 0, c: 0, nc: 0 };
-      if (x.p !== null) { o.p += x.p; o.np++; } if (x.c !== null) { o.c += x.c; o.nc++; } grp.set(k, o); });
-    const cub = [...grp.entries()].sort((a, b) => a[0] - b[0]);
-    const datos = { datasets: [
-      { type: "line", label: "conteo", data: cub.map(([k, o]) => ({ x: k + B / 2, y: o.nc ? o.c / o.nc : null })), borderColor: css("--conteo"),
-        backgroundColor: css("--conteo"), borderWidth: 2, pointRadius: 0, tension: .35, spanGaps: false, order: 0 },
-      { type: "bar", label: "peso", data: cub.map(([k, o]) => ({ x: k + B / 2, y: o.np ? o.p / o.np : null })),
-        backgroundColor: relleno("--peso", .95), borderColor: css("--peso"), borderWidth: { top: 1.5 }, barPercentage: .8, categoryPercentage: 1, order: 1 } ] };
-    const ejeX = { type: "linear", min: ini, max: fin, ticks: { color: css("--muted"), stepSize: 300000, maxRotation: 0, callback: v => hm(v) }, grid: { display: false } };
-    const pisoV = pisoEje(datos.datasets.flatMap(d => d.data.map(p => p.y)));
-    if (grafVivo) { grafVivo.data = datos; grafVivo.options.scales.x = ejeX; grafVivo.options.scales.y.min = pisoV; grafVivo.update("none"); return; }
-    grafVivo = new Chart($("grafVivo"), {
-      type: "bar", data: datos, plugins: [lineas],
-      options: { responsive: true, maintainAspectRatio: false, animation: false,
-        interaction: { mode: "nearest", axis: "x", intersect: false },
-        scales: { y: { min: pisoV, max: 100, ticks: { color: css("--muted"), callback: v => v + " %" }, grid: { color: css("--line") } }, x: ejeX },
-        plugins: { legend: { labels: { color: css("--ink") } },
-                   tooltip: { callbacks: { title: it => it.length ? hms(it[0].parsed.x) : "" } } } }
-    });
-  } catch (e) { /* si aún no existe la pestaña, no se muestra */ }
-}
-
 function controlarVivo() {
   if (!tableroActivo()) return;
-  const esHoy = $("fecha").value === jornadaHoy();
   clearInterval(timerImg); clearInterval(timerVivo);
   // La imagen siempre muestra la última que llegó, aunque sea de otro día
   cargarImagen(); timerImg = setInterval(cargarImagen, IMAGEN_SEG * 1000);
-  if (!esHoy) { $("panelVivoGraf").classList.add("hidden"); acomodarMedia(); return; }
-  cargarVivo(); timerVivo = setInterval(cargarVivo, VIVO_SEG * 1000);
 }
 
 // ---------- CTD: calibrar toneladas del día ----------
@@ -1678,8 +1702,8 @@ $("slider").addEventListener("keydown", e => {
 window.addEventListener("resize", () => { if (filas.length) dibujarTira(); });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
   if (graf1) { graf1.destroy(); graf1 = null; } if (grafProm) { grafProm.destroy(); grafProm = null; } if (graf2) { graf2.destroy(); graf2 = null; } if (graf3) { graf3.destroy(); graf3 = null; }
-  if (grafVivo) { grafVivo.destroy(); grafVivo = null; cargarVivo(); }
-  if (filas.length) { dibujarTira(); dibujarTendencia(); dibujarCalidad(); seleccionar(idx); }
+  if (grafHoras) { grafHoras.destroy(); grafHoras = null; }
+  if (filas.length) { dibujarTira(); dibujarTendencia(); dibujarCalidad(); dibujarCurvasHora(); seleccionar(idx); }
 });
 
 // ================= REGIÓN, PLANTAS Y PROYECTOS =================
