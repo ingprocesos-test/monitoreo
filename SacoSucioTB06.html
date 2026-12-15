@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Porcentaje de saco sucio TB06</title>
+<script>
+// Escala el tablero (diseñado a 1600 × 900) para que quepa completo en la pantalla.
+// En celular vertical se acomoda en una columna; en "modo PC" o laptop se ve igual que en la computadora.
+(function () {
+  const W = 1600, H = 900;
+  window.ESCALA = 1;
+  window.escalar = function () {
+    const d = document.documentElement, w = d.clientWidth || innerWidth, h = innerHeight;
+    const on = w >= 760;
+    d.classList.toggle("escala", on);
+    const wrap = document.querySelector(".wrap");
+    if (!on) { window.ESCALA = 1; if (wrap) { wrap.style.transform = ""; wrap.style.left = ""; wrap.style.width = ""; } document.body && (document.body.style.height = ""); return; }
+    const ancho = w / h >= 1.3 ? Math.round(Math.min(2000, Math.max(W, H * w / h))) : W;
+    const s = w / h >= 1.3 ? Math.min(w / ancho, h / H) : w / ancho;
+    window.ESCALA = s;
+    if (wrap) { wrap.style.width = ancho + "px"; wrap.style.transform = `scale(${s})`; wrap.style.left = Math.max(0, (w - ancho * s) / 2) + "px"; }
+    if (document.body) document.body.style.height = Math.ceil(H * s) + "px";
+  };
+  escalar();
+  addEventListener("resize", () => { escalar(); });
+  addEventListener("DOMContentLoaded", escalar);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+
+:root{
+  --bg:#040A14; --bg2:#071326; --surface:#0A1830; --surface2:#0E2141; --ink:#EAF3FF; --muted:#86A0BE; --line:#1A3358;
+  --cyan:#1ED8FF; --accent:#FFC83A; --ok:#25E281; --bad:#FF4D61; --warn:#FFA62B; --none:#3C5070;
+  --peso:#2F8CFF; --conteo:#25E281; --meta:#FF4D61; --paro:#8FA3BD; --naranja:#FF8A3D; --violeta:#9B7BFF;
+  color-scheme:dark; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+body{margin:0;color:var(--ink);font:400 14px/1.4 "Barlow",system-ui,"Segoe UI",Arial,sans-serif;min-height:100vh;
+  background:
+    radial-gradient(1200px 500px at 15% -10%,rgba(30,140,255,.16),transparent 60%),
+    radial-gradient(900px 500px at 100% 0%,rgba(30,216,255,.10),transparent 60%),
+    linear-gradient(rgba(30,216,255,.035) 1px,transparent 1px) 0 0/100% 34px,
+    linear-gradient(90deg,rgba(30,216,255,.035) 1px,transparent 1px) 0 0/34px 100%,
+    var(--bg)}
+.wrap{max-width:1880px;margin:0 auto;padding:10px 14px 16px}
+select,input[type=date],button{font:inherit;font-size:.82rem;color:var(--ink);background:var(--surface2);
+  border:1px solid var(--line);border-radius:6px;padding:4px 9px;line-height:1.3;transition:border-color .15s,box-shadow .15s}
+input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.8) sepia(1) hue-rotate(160deg) saturate(4)}
+button{cursor:pointer}
+button:hover{border-color:var(--cyan);box-shadow:0 0 10px rgba(30,216,255,.25)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hidden{display:none!important}
+.sub{color:var(--muted);font-size:.78rem;margin:0}
+.ic{width:1em;height:1em;flex:none;vertical-align:-.15em}
+
+/* ---- Encabezado ---- */
+.autor{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px 20px;
+  padding:10px 18px;border-radius:12px;z-index:30;
+  background:linear-gradient(100deg,rgba(14,33,65,.95),rgba(7,19,38,.95) 55%,rgba(14,33,65,.95));
+  border:1px solid rgba(30,216,255,.28);box-shadow:0 0 24px rgba(30,140,255,.12),inset 0 1px 0 rgba(255,255,255,.05)}
+.autor::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--cyan) 30%,var(--accent) 50%,var(--cyan) 70%,transparent)}
+.autor .brillo{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.autor .brillo::before{content:"";position:absolute;top:0;bottom:0;width:30%;left:-30%;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(30,216,255,.08),transparent);animation:barrido 9s ease-in-out infinite}
+@keyframes barrido{0%,60%{left:-30%}100%{left:110%}}
+.marca{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:10px;color:var(--cyan);
+  background:radial-gradient(circle at 30% 30%,rgba(30,216,255,.25),rgba(30,216,255,.04));border:1px solid rgba(30,216,255,.45);
+  box-shadow:0 0 14px rgba(30,216,255,.3)}
+.logo svg{width:28px;height:28px}
+.autor .sistema{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);opacity:.9}
+.autor h1{font:700 1.7rem/1.05 "Barlow Condensed","Arial Narrow",sans-serif;margin:0;letter-spacing:.01em}
+.planta{display:flex;align-items:center;gap:10px;padding:6px 14px;border-radius:30px;
+  background:rgba(30,216,255,.06);border:1px solid rgba(30,216,255,.3);font-size:.82rem;color:var(--muted);white-space:nowrap}
+.planta b{color:var(--ink);font-weight:600}
+.planta .ic{width:20px;height:20px;color:var(--cyan)}
+.planta .bandera{display:inline-flex;width:24px;height:14px;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+.bandera i{flex:1}.bandera i:nth-child(1){background:#006847}.bandera i:nth-child(2){background:#fff}.bandera i:nth-child(3){background:#CE1126}
+.autor .credito{display:flex;align-items:center;justify-content:flex-end;gap:14px;text-align:right}
+.autor .credito small{display:block;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.autor .nombre{font:700 clamp(1.3rem,2.2vw,1.9rem)/1.05 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.02em;
+  background:linear-gradient(180deg,#fff,#BFD6F2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.autor .cargo{font-size:.78rem;color:var(--muted)}
+.autor .sello{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;flex:none;
+  font:700 1.05rem/1 "Barlow Condensed",sans-serif;color:var(--accent);
+  border:2px solid var(--accent);box-shadow:0 0 16px rgba(255,200,58,.4),inset 0 0 10px rgba(255,200,58,.25);
+  background:radial-gradient(circle,rgba(255,200,58,.12),transparent 70%)}
+@media (max-width:1000px){.autor{grid-template-columns:1fr}.planta{justify-self:start}.autor .credito{justify-content:flex-start;text-align:left;flex-direction:row-reverse}}
+
+/* ---- Barra de control y línea de tiempo ---- */
+.belt{position:relative;margin-top:8px;padding:7px 12px 5px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(14,33,65,.9),rgba(8,20,40,.92));border:1px solid rgba(30,216,255,.22)}
+.belt-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.clock{display:flex;align-items:center;gap:6px;font:700 1.9rem/1 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;
+  color:var(--cyan);text-shadow:0 0 14px rgba(30,216,255,.55);min-width:3.4em}
+.clock .ic{width:20px;height:20px;opacity:.8}
+.grupo{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.vsep{width:1px;align-self:stretch;background:var(--line);margin:2px 2px}
+.belt-head .sep{flex:1}
+.descarga{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.descarga label{color:var(--muted);font-size:.8rem}
+.btn-prim{background:linear-gradient(180deg,#2AE88A,#14B865);color:#04170D;border-color:#2AE88A;font-weight:700}
+.btn-prim:hover{box-shadow:0 0 14px rgba(37,226,129,.5);border-color:#7CF5B5}
+.btn-prim .ic{margin-right:4px}
+.live{display:none;align-items:center;gap:7px;font-weight:700;font-size:.82rem;color:var(--ok);letter-spacing:.04em;
+  padding:3px 10px;border-radius:20px;background:rgba(37,226,129,.1);border:1px solid rgba(37,226,129,.4)}
+.live.on{display:inline-flex}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(37,226,129,.7);animation:pulso 1.8s infinite}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(37,226,129,.7)}70%{box-shadow:0 0 0 9px rgba(37,226,129,0)}100%{box-shadow:0 0 0 0 rgba(37,226,129,0)}}
+.track{position:relative;height:20px;margin:7px 0 2px}
+#strip{position:absolute;inset:3px 0;width:100%;height:14px;border-radius:3px;box-shadow:inset 0 0 0 1px var(--line)}
+#cursor{position:absolute;top:-2px;bottom:-2px;width:3px;margin-left:-1.5px;background:var(--accent);border-radius:2px;pointer-events:none;
+  box-shadow:0 0 10px var(--accent),0 0 3px var(--accent)}
+#slider{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+#slider:focus-visible + #cursor{box-shadow:0 0 0 2px var(--ink),0 0 12px var(--accent)}
+.pie-barra{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}
+.hours{position:relative;height:1.2em;flex:1 1 300px;color:var(--muted);font-size:.7rem;font-variant-numeric:tabular-nums}
+.hours span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.hours span:first-child{transform:none}
+.hours span:last-child{transform:translateX(-100%)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.7rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+
+/* ---- Resumen y minuto ---- */
+.dos{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,4fr);gap:10px;margin-top:8px}
+@media (min-width:1201px){#resumen{grid-template-columns:minmax(0,1.35fr) repeat(9,minmax(0,1fr))} #datos{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:1200px){.dos{grid-template-columns:1fr}}
+.seccion{display:flex;align-items:center;gap:6px;font:700 .74rem/1.2 "Barlow",sans-serif;margin:0 0 4px;color:var(--cyan);letter-spacing:.1em}
+.seccion .ic{width:14px;height:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+@media (max-width:600px){.grid{grid-template-columns:1fr 1fr}.grid .cell:last-child:nth-child(odd){grid-column:1/-1}}
+.cell{--c:var(--cyan);position:relative;padding:6px 8px 6px 40px;border-radius:9px;min-height:62px;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 14%,var(--surface)),var(--surface) 65%);
+  border:1px solid color-mix(in srgb,var(--c) 45%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 0 12px color-mix(in srgb,var(--c) 10%,transparent)}
+.cell .ico{position:absolute;left:7px;top:8px;width:26px;height:26px;display:grid;place-items:center;border-radius:7px;color:var(--c);
+  background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.cell .ico svg{width:16px;height:16px}
+.cell .k{color:var(--muted);font-size:.68rem;line-height:1.15;font-weight:500}
+.cell .v{font:700 clamp(1.02rem,1.15vw,1.3rem)/1.15 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cell .v small{font-size:.72rem;color:var(--muted);font-weight:500}
+.cell .nota{color:var(--muted);font-size:.62rem;line-height:1.15;opacity:.85}
+.cell .fila{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tag{display:inline-block;font-weight:700;font-size:.64rem;padding:1px 6px;border-radius:4px;color:#04101F;letter-spacing:.03em}
+.t-SI{background:var(--ok);box-shadow:0 0 8px rgba(37,226,129,.4)} .t-NO{background:var(--bad);color:#fff;box-shadow:0 0 8px rgba(255,77,97,.4)}
+.t-POCOS{background:var(--warn)} .t-SIN{background:var(--none);color:var(--ink)}
+.t-CON_MATERIAL{background:var(--ok);box-shadow:0 0 8px rgba(37,226,129,.4)} .t-VACIO{background:var(--none);color:var(--ink)} .t-PARO{background:var(--paro)}
+.t-SIN_SENAL{background:transparent;color:var(--ink);border:1px solid var(--muted)}
+.alert{margin-top:6px;padding:4px 12px;border-left:3px solid var(--warn);background:rgba(255,166,43,.08);border-radius:6px;font-size:.8rem;color:#FFD9A0}
+.alert:empty{display:none}
+
+/* ---- Tableros ---- */
+.tablero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.tablero.sin-vivo{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fila3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.fila3.sin-vivo{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:1100px){.fila3,.fila3.sin-vivo,.tablero,.tablero.sin-vivo{grid-template-columns:1fr}}
+.panel{position:relative;padding:8px 12px 8px;min-width:0;border-radius:12px;
+  background:linear-gradient(180deg,rgba(14,33,65,.88),rgba(7,17,33,.94));
+  border:1px solid rgba(30,216,255,.2);box-shadow:0 0 22px rgba(20,120,255,.08),inset 0 1px 0 rgba(255,255,255,.04)}
+.panel::before,.panel::after{content:"";position:absolute;width:14px;height:14px;pointer-events:none;border-color:var(--cyan);border-style:solid;opacity:.8}
+.panel::before{top:-1px;left:-1px;border-width:2px 0 0 2px;border-top-left-radius:12px}
+.panel::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0;border-bottom-right-radius:12px}
+.panel-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px;padding-bottom:4px;margin-bottom:4px;
+  border-bottom:1px solid rgba(30,216,255,.12)}
+.panel h2{display:flex;align-items:center;gap:7px;font:700 .98rem/1.2 "Barlow Condensed","Arial Narrow",sans-serif;margin:0;letter-spacing:.03em}
+.panel h2 .ic{width:17px;height:17px;color:var(--cyan)}
+.panel p{margin:0;color:var(--muted);font-size:.7rem}
+.chartbox{position:relative;height:clamp(150px,23vh,290px)}
+.estado-cumpl{display:flex;flex-wrap:wrap;gap:2px 14px;font:700 .84rem/1.2 "Barlow Condensed","Arial Narrow",sans-serif}
+.estado-cumpl .ok{color:var(--ok)} .estado-cumpl .mal{color:var(--meta)} .estado-cumpl .gris{color:var(--muted)}
+.estado-cumpl .caco3{color:var(--peso)} .estado-cumpl .mgco3{color:#E0A25A}
+button.ctd{font:700 .62rem/1 "Barlow",sans-serif;padding:3px 7px;border-radius:4px;background:rgba(255,200,58,.12);color:var(--accent);border-color:rgba(255,200,58,.5);letter-spacing:.06em}
+dialog#dlgCTD{border:1px solid rgba(30,216,255,.35);border-radius:12px;padding:18px 20px;max-width:390px;width:calc(100% - 32px);background:var(--surface);color:var(--ink);box-shadow:0 0 40px rgba(30,140,255,.25)}
+dialog#dlgCTD::backdrop{background:rgba(2,6,14,.7);backdrop-filter:blur(2px)}
+#formCTD{display:grid;gap:6px}
+#formCTD h2{font:700 1.1rem/1.2 "Barlow Condensed","Arial Narrow",sans-serif;margin:0;color:var(--accent)}
+#formCTD label{font-size:.78rem;color:var(--muted);margin-top:4px}
+#formCTD input{font:inherit;font-size:.95rem;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--surface2);color:var(--ink)}
+.ctd-botones{display:flex;gap:6px;margin-top:8px;align-items:center}
+.ctd-botones .sep{flex:1}
+.nota-calidad{font-size:.64rem;color:var(--muted);font-style:italic}
+.tag-color{display:inline-block;font-weight:700;font-size:.66rem;padding:1px 7px;border-radius:4px;color:#fff;letter-spacing:.04em}
+.c-GRIS{background:#7D8A91} .c-CAFE{background:#A0703A} .c-MARRON{background:#6B3E1F} .c-OTRO{background:var(--none);color:var(--ink)}
+.vivo .panel-head .envivo{display:inline-flex;align-items:center;gap:5px;font:700 .7rem/1 "Barlow",sans-serif;color:var(--ok);margin-left:4px}
+.vivo .panel-head .envivo::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulso 1.8s infinite}
+.vivo figure{margin:4px 0 0;position:relative}
+.vivo img{display:block;width:100%;height:clamp(150px,27vh,300px);object-fit:contain;background:#000;border-radius:8px;border:1px solid rgba(30,216,255,.2)}
+.vivo figcaption{color:var(--muted);font-size:.7rem;margin-top:3px}
+.vivo figcaption.viejo{color:var(--meta);font-weight:600}
+.foto{color:var(--muted);font-size:.66rem;overflow-wrap:anywhere}
+#contenido.solo-imagen .dos,#contenido.solo-imagen .alert,#contenido.solo-imagen .fila3,
+#contenido.solo-imagen .tablero > .panel:not(.vivo){display:none}
+#contenido.solo-imagen .tablero{grid-template-columns:minmax(0,1fr)}
+#contenido.solo-imagen .vivo img{height:clamp(240px,58vh,620px)}
+.empty{margin-top:8px;padding:22px;text-align:center;background:var(--surface);border:1px dashed rgba(30,216,255,.35);border-radius:12px;color:var(--muted)}
+footer{margin-top:12px;padding-top:8px;border-top:1px solid var(--line);color:var(--muted);font-size:.72rem;text-align:center}
+footer b{color:var(--accent);font-weight:600}
+
+/* Entrada al cargar: un solo momento orquestado */
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.autor,.belt,.dos,.tablero>.panel,.fila3>.panel{animation:entra .6s cubic-bezier(.2,.7,.2,1) both}
+.belt{animation-delay:.08s}.dos{animation-delay:.16s}
+.tablero>.panel:nth-child(1){animation-delay:.24s}.tablero>.panel:nth-child(2){animation-delay:.3s}.tablero>.panel:nth-child(3){animation-delay:.36s}
+.fila3>.panel:nth-child(1){animation-delay:.42s}.fila3>.panel:nth-child(2){animation-delay:.48s}.fila3>.panel:nth-child(3){animation-delay:.54s}
+.autor{animation-name:entra}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:600px){ .chartbox{height:230px} .vivo img{height:auto;aspect-ratio:4/3} }
+/* ---- Ajustes al diseño de referencia ---- */
+.autor{padding:8px 16px}
+@media (max-width:1000px){html:not(.escala) .camhead,html:not(.escala) .mexico{display:none}html:not(.escala) .autor{grid-template-columns:1fr}}
+.centro{display:flex;align-items:center;gap:18px}
+.camhead{width:34px;height:34px;color:var(--cyan);filter:drop-shadow(0 0 6px rgba(30,216,255,.6))}
+.mexico{display:flex;align-items:center;gap:6px;font:700 1.1rem/1 "Barlow Condensed",sans-serif;color:#9FC3E8;letter-spacing:.06em}
+.mexico svg{width:62px;height:38px}
+.mexico path{fill:rgba(30,216,255,.12);stroke:#9FC3E8;stroke-width:1.2;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(30,216,255,.7))}
+.barra-sup{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;margin-top:6px;padding:5px 12px;
+  border-radius:10px;background:linear-gradient(180deg,rgba(14,33,65,.9),rgba(8,20,40,.92));border:1px solid rgba(30,216,255,.22)}
+.titulo-desc{display:inline-flex;align-items:center;gap:3px;font-weight:700;color:var(--muted);font-size:.72rem;letter-spacing:.08em}
+.belt{margin-top:6px}
+.clock{font-size:1.7rem;color:var(--ink);text-shadow:0 0 12px rgba(30,216,255,.45)}
+.live{background:none;border:0;padding:0;color:var(--ok)}
+.live::before{display:none}
+.live .ic{width:16px;height:16px;animation:latido 1.8s ease-in-out infinite}
+@keyframes latido{50%{opacity:.35}}
+/* tarjetas: ícono a la derecha, destacadas con color */
+.cell{padding:6px 32px 6px 9px;background:linear-gradient(180deg,var(--surface2),var(--surface));
+  border:1px solid color-mix(in srgb,var(--c) 22%,var(--line));box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.cell .ico{left:auto;right:6px;top:7px;width:24px;height:24px;background:none;border:0;opacity:.9;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--c) 60%,transparent))}
+.cell .ico svg{width:22px;height:22px}
+.cell .k{color:#C9D8EA;font-weight:600}
+.cell.dest{border:1.5px solid var(--c);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 30%,var(--surface)),color-mix(in srgb,var(--c) 10%,var(--surface)));
+  box-shadow:0 0 16px color-mix(in srgb,var(--c) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.08)}
+.cell.dest .v{color:color-mix(in srgb,var(--c) 70%,#fff)}
+.cell.dest .k{color:#fff}
+/* paneles */
+.panel.destacado{border:1.5px solid rgba(30,216,255,.7);box-shadow:0 0 22px rgba(30,216,255,.28),inset 0 0 30px rgba(30,216,255,.05)}
+.estrella{color:var(--accent);text-shadow:0 0 6px rgba(255,200,58,.7);font-size:.9rem}
+.vivo .marco{position:relative;background:#000;border-radius:8px;overflow:hidden;border:1px solid rgba(30,216,255,.2)}
+.vivo .marco img{border:0;border-radius:0}
+.vivo .camimg{position:absolute;left:12px;top:12px;width:34px;height:34px;color:#B8CDE4;opacity:.9}
+.vivo .marco .envivo{position:absolute;right:12px;top:12px;display:inline-flex;align-items:center;gap:6px;font:700 .85rem/1 "Barlow Condensed",sans-serif;
+  color:var(--ok);letter-spacing:.04em;text-shadow:0 0 6px rgba(0,0,0,.8)}
+.vivo .marco .envivo::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pulso 1.8s infinite}
+
+/* ---- extra ---- */
+/* ---- Video grande: columna izquierda con video (2/3) y calidad (1/3); derecha 2 × 2 ---- */
+.izq{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.tablero .fila3{margin-top:0}
+.belt-head .descarga{gap:4px 6px}
+.cell .fila{flex-wrap:nowrap}
+.cell .tag{white-space:nowrap;font-size:.6rem;padding:1px 5px}
+.izq>.panel{animation:entra .6s cubic-bezier(.2,.7,.2,1) both}
+.izq>.panel:nth-child(1){animation-delay:.24s}.izq>.panel:nth-child(2){animation-delay:.36s}
+#contenido.solo-imagen .izq>.panel:not(.vivo),#contenido.solo-imagen #fila3{display:none}
+html.escala .belt{padding:6px 12px 4px}
+html.escala .belt-head{flex-wrap:nowrap;gap:8px}
+html.escala .clock{font-size:1.65rem;min-width:2.9em}
+html.escala .track{margin:5px 0 1px}
+html.escala #tablero,html.escala #tablero.sin-vivo{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,2fr);grid-template-rows:minmax(0,1fr);gap:8px;flex:1;min-height:0;margin-top:7px}
+html.escala .izq{gap:8px}
+html.escala .izq .vivo{flex:2 1 0}
+html.escala .izq .calidad{flex:1 1 0}
+html.escala .tablero .fila3,html.escala .tablero .fila3.sin-vivo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;margin:0;min-height:0}
+html.escala .fila3.sin-vivo #pTend{grid-column:1/-1}
+html.escala .calidad .panel-head{padding-bottom:2px;margin-bottom:2px}
+html.escala .calidad .estado-cumpl{font-size:.78rem}
+html.escala #contenido.solo-imagen #tablero{grid-template-columns:minmax(0,1fr)}
+html.escala .cell{min-height:54px}
+
+
+/* ---- Modo pantalla completa (laptop / PC / celular en "modo PC") ---- */
+html.escala,html.escala body{overflow-x:hidden}
+html.escala .wrap{position:absolute;top:0;left:0;width:1600px;height:900px;max-width:none;margin:0;padding:8px 12px 6px;
+  display:flex;flex-direction:column;transform-origin:0 0}
+html.escala #contenido{flex:1;min-height:0;display:flex;flex-direction:column}
+html.escala #contenido.hidden{display:none}
+html.escala .tablero,html.escala .fila3{flex:1;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px;gap:8px}
+html.escala .tablero.sin-vivo,html.escala .fila3.sin-vivo{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.escala .panel{display:flex;flex-direction:column;min-height:0;padding:6px 10px}
+html.escala .chartbox{flex:1;height:auto;min-height:0}
+html.escala .vivo figure{flex:1;min-height:0;display:flex;flex-direction:column}
+html.escala .vivo .marco{flex:1;min-height:0}
+html.escala .vivo img{height:100%;aspect-ratio:auto}
+html.escala #contenido.solo-imagen #tablero{grid-template-columns:minmax(0,1fr)}
+html.escala #contenido.solo-imagen .vivo img{height:100%}
+html.escala .autor{grid-template-columns:1fr auto 1fr}
+html.escala .autor .credito{justify-content:flex-end;text-align:right;flex-direction:row}
+html.escala .planta{justify-self:auto}
+html.escala .dos{grid-template-columns:minmax(0,9fr) minmax(0,4fr);margin-top:6px;gap:8px}
+html.escala #resumen{grid-template-columns:minmax(0,1.3fr) repeat(9,minmax(0,1fr))}
+html.escala #datos{grid-template-columns:repeat(4,minmax(0,1fr))}
+html.escala .grid{gap:5px}
+html.escala .grid .cell:last-child:nth-child(odd){grid-column:auto}
+html.escala .cell{min-height:58px}
+html.escala .cell .v{font-size:1.12rem}
+html.escala .cell{padding-right:28px}
+html.escala .cell .ico{right:5px}
+html.escala .cell .ico svg{width:19px;height:19px}
+html.escala footer{margin-top:5px;padding-top:4px;font-size:.66rem}
+html.escala .alert{margin-top:4px}
+
+/* ---- v4: video a lo alto (izquierda) + 6 cuadrantes simétricos (derecha) ---- */
+.cell .fila{flex-wrap:nowrap!important}
+.cell .tag{white-space:nowrap!important}
+.estado-cumpl .ok{color:var(--ok)}
+.vivo .panel-head{flex-wrap:nowrap;gap:8px}
+.vivo .panel-head h2{flex:none}
+.vivo .panel-head .alert{flex:1 1 auto;min-width:0;margin:0;padding:3px 10px;border:1px solid rgba(255,166,43,.55);border-left:3px solid var(--warn);
+  border-radius:6px;background:rgba(255,166,43,.12);color:#FFD49A;font-size:.8rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  animation:aviso 2.4s ease-in-out infinite}
+@keyframes aviso{50%{box-shadow:0 0 12px rgba(255,166,43,.45)}}
+.vivo .panel-head button{flex:none}
+.fila3>.panel:nth-child(4){animation-delay:.6s}.fila3>.panel:nth-child(5){animation-delay:.66s}.fila3>.panel:nth-child(6){animation-delay:.72s}
+#tablero.sin-vivo .izq{display:none}
+
+html.escala #tablero{grid-template-columns:minmax(0,.98fr) minmax(0,1.12fr)}
+html.escala #tablero.sin-vivo{grid-template-columns:minmax(0,1fr)}
+html.escala .izq .vivo{flex:1 1 0}
+html.escala .tablero .fila3,html.escala .tablero .fila3.sin-vivo{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:7px}
+html.escala #tablero.sin-vivo .fila3{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+html.escala .fila3.sin-vivo #pTend{grid-column:auto}
+html.escala .fila3.sin-vivo #pTon{grid-column:1/-1}
+html.escala #tablero.sin-vivo .fila3.sin-vivo #pTon{grid-column:span 2}
+/* cuadrantes: lo más de espacio para la gráfica */
+html.escala .fila3 .panel{padding:4px 8px 3px}
+html.escala .fila3 .panel::before,html.escala .fila3 .panel::after{width:10px;height:10px}
+html.escala .fila3 .panel-head{flex-wrap:nowrap;padding-bottom:2px;margin-bottom:1px;gap:8px}
+html.escala .fila3 .panel h2{font-size:.86rem;white-space:nowrap;flex:none}
+html.escala .fila3 .panel h2 .ic{width:14px;height:14px}
+html.escala .fila3 .panel-head p,html.escala .fila3 .estado-cumpl{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-wrap:nowrap}
+html.escala .fila3 .estado-cumpl{font-size:.74rem;gap:8px}
+html.escala .fila3 .estado-cumpl>*{flex:none}
+html.escala .fila3 .panel>p,html.escala .fila3 .foto{font-size:.6rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+html.escala .fila3 .chartbox{margin-top:1px}
+html.escala .dos .cell{height:60px;min-height:0;overflow:hidden}
+html.escala #contenido.solo-imagen #fila3{display:none}
+
+html.escala .dos .cell{height:68px;padding-top:5px;padding-bottom:4px}
+html.escala .dos .cell .k{font-size:.64rem;line-height:1.12;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.escala .dos .cell .v{font-size:1.08rem;white-space:nowrap}
+html.escala .dos .cell .nota{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.escala .dos .cell .fila{gap:4px}
+html.escala #datos .cell .fila{flex-wrap:wrap!important;row-gap:1px}
+html.escala #datos .cell .tag{font-size:.56rem}
+html.escala #resumen .cell:first-child{padding-right:30px}
+html.escala #resumen .cell:first-child .v{font-size:1rem}
+html.escala #resumen .cell:first-child .fila{flex-wrap:wrap!important;row-gap:0}
+html.escala #resumen .cell:first-child .nota:not(:first-of-type){display:none}
+
+/* ---- v5: más alto para las gráficas ---- */
+.fila-ley{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;min-width:0}
+.leyenda{display:flex;gap:10px;font:600 .68rem/1.2 "Barlow",sans-serif;color:var(--ink);flex:none}
+.leyenda span{display:inline-flex;align-items:center;gap:4px}
+.leyenda .lp{width:14px;height:6px;border-radius:3px;background:var(--peso);box-shadow:0 0 6px var(--peso)}
+.leyenda .lc{font-style:normal;color:var(--conteo);font-size:.75rem;line-height:1}
+.fila-ley .foto{flex:1 1 0;min-width:0;text-align:right}
+html.escala .fila-ley{flex-wrap:nowrap;height:15px}
+html.escala .fila-ley .foto{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.6rem}
+/* encabezado y barras más delgados */
+html.escala .wrap{padding:5px 10px 4px}
+html.escala .autor{padding:3px 14px;border-radius:10px}
+html.escala .logo{width:32px;height:32px;border-radius:8px}
+html.escala .logo svg{width:20px;height:20px}
+html.escala .autor .sistema{font-size:.58rem}
+html.escala .autor h1{font-size:1.25rem}
+html.escala .camhead{width:24px;height:24px}
+html.escala .planta{padding:3px 12px;font-size:.74rem}
+html.escala .planta .ic{width:16px;height:16px}
+html.escala .mexico{font-size:.9rem}
+html.escala .mexico svg{width:44px;height:26px}
+html.escala .autor small{font-size:.54rem}
+html.escala .autor .nombre{font-size:1.3rem}
+html.escala .autor .cargo{font-size:.66rem}
+html.escala .autor .sello{width:34px;height:34px;font-size:.82rem}
+html.escala .belt{margin-top:5px;padding:4px 10px 3px}
+html.escala .belt-head button,html.escala .belt-head select,html.escala .belt-head input{padding:2px 8px;font-size:.78rem}
+html.escala .clock{font-size:1.4rem;min-width:2.8em}
+html.escala .track{height:16px;margin:3px 0 0}
+html.escala #strip{inset:2px 0;height:12px}
+html.escala .hours{font-size:.64rem}
+html.escala .pie-barra .sub,html.escala .legend{font-size:.64rem}
+html.escala .dos{margin-top:4px}
+html.escala .seccion{margin-bottom:2px;font-size:.66rem}
+html.escala .dos .cell{height:60px;padding-top:4px;padding-bottom:3px}
+html.escala #tablero{margin-top:5px;gap:7px}
+html.escala footer{margin-top:3px;padding-top:2px;font-size:.6rem}
+/* cuadrantes: encabezado mínimo */
+html.escala .fila3 .panel{padding:3px 7px 2px}
+html.escala .fila3 .panel-head{margin-bottom:0;padding-bottom:1px}
+html.escala .fila3 .panel h2{font-size:.82rem}
+html.escala .fila3 .panel-head p{font-size:.62rem}
+html.escala .vivo .panel-head{padding-bottom:3px;margin-bottom:3px}
+html.escala .fila3 .fila-ley .foto{flex:1 1 0;min-width:0}
+html.escala .fila3 .fila-ley .leyenda{flex:none}
+html.escala .fila3>.panel{overflow:hidden}
+
+/* ---- v6: Región / Planta, Proyecto y logotipo Calidra ---- */
+.autor::after{left:12px;right:12px}
+.ubicacion{display:flex;align-items:center;gap:12px;min-width:0}
+.ubicacion .logo{color:var(--cyan)}
+.marca{justify-self:center}
+.sel-wrap{position:relative;min-width:0}
+.etq{display:inline-block;font-weight:700;font-size:.92em;letter-spacing:.12em;padding:0 6px;margin-right:6px;border-radius:3px;
+  color:#04101F;background:var(--cyan);box-shadow:0 0 8px rgba(30,216,255,.45)}
+.autor .sistema b{color:var(--ink);font-weight:700}
+.autor h1{display:flex}
+.selector{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:0;margin:0;border:0;border-radius:6px;background:none;
+  color:var(--ink);font:inherit;line-height:inherit;cursor:pointer;text-align:left}
+.selector:hover{box-shadow:none;color:#fff}
+.selector:hover .tri,.selector[aria-expanded="true"] .tri{background:var(--cyan);color:#04101F;box-shadow:0 0 12px rgba(30,216,255,.6)}
+.selector .tri{display:inline-grid;place-items:center;width:22px;height:22px;flex:none;border-radius:6px;font-size:11px;line-height:1;
+  color:var(--cyan);border:1px solid rgba(30,216,255,.55);background:rgba(30,216,255,.1);transition:transform .2s,background .15s}
+.selector[aria-expanded="true"] .tri{transform:rotate(180deg)}
+.nom-planta{font:700 1.7rem/1.05 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.01em}
+.menu{position:absolute;top:calc(100% + 10px);left:0;z-index:50;min-width:300px;max-width:min(560px,94vw);margin:0;padding:6px;list-style:none;
+  border-radius:10px;background:linear-gradient(180deg,#0E2141,#081428);border:1px solid rgba(30,216,255,.45);
+  box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 24px rgba(30,216,255,.18)}
+.menu[hidden]{display:none}
+.menu .cab{padding:4px 8px 6px;font-size:.62rem;letter-spacing:.14em;color:var(--cyan);text-transform:uppercase;border-bottom:1px solid var(--line);margin-bottom:4px}
+.menu button{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:7px 8px;border:1px solid transparent;
+  border-radius:7px;background:none;text-align:left;font-size:.85rem;line-height:1.25}
+.menu button:hover,.menu button:focus-visible{background:rgba(30,216,255,.1);border-color:rgba(30,216,255,.4);box-shadow:none}
+.menu button[aria-selected="true"]{background:rgba(30,216,255,.16);border-color:rgba(30,216,255,.6)}
+.menu .num{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font:700 .85rem/1 "Barlow Condensed",sans-serif;
+  color:var(--accent);border:1.5px solid var(--accent)}
+.menu .t1{display:block;font-size:.66rem;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu .t2{display:block;font:700 1.02rem/1.15 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--ink)}
+.menu .vacio-menu{padding:12px 10px;color:var(--muted);font-size:.82rem;text-align:center;font-style:italic}
+.est{display:inline-block;font:700 .6rem/1 "Barlow",sans-serif;letter-spacing:.08em;padding:4px 7px;border-radius:4px;white-space:nowrap}
+.est-operacion{background:var(--ok);color:#04170D;box-shadow:0 0 8px rgba(37,226,129,.4)}
+.est-habilitado{background:var(--cyan);color:#04101F;box-shadow:0 0 8px rgba(30,216,255,.45)}
+.est-inhabilitado{background:transparent;color:var(--muted);border:1px solid var(--muted)}
+.est-proximo{background:rgba(255,200,58,.12);color:var(--accent);border:1px solid rgba(255,200,58,.6)}
+.derecha{display:flex;align-items:center;justify-content:flex-end;gap:14px;min-width:0}
+.calidra{margin:0 auto;flex:none;display:grid;place-items:center;padding:0;border-radius:8px;background:none;
+  box-shadow:0 0 18px rgba(30,216,255,.35),0 4px 14px rgba(0,0,0,.4)}
+.calidra img{display:block;height:60px;width:auto;border-radius:8px}
+/* Insignia: brillo que la cruza y parpadeo suave de luz (la imagen nunca se oculta) */
+.calidra{position:relative;overflow:hidden;isolation:isolate;animation:insigniaLuz 6s ease-in-out infinite}
+.calidra img{image-rendering:auto;-webkit-backface-visibility:hidden}
+.calidra::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:45%;pointer-events:none;z-index:1;
+  background:linear-gradient(100deg,transparent 0%,rgba(255,255,255,0) 20%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 80%,transparent 100%);
+  transform:skewX(-18deg);mix-blend-mode:screen;animation:insigniaBrillo 6s ease-in-out infinite}
+@keyframes insigniaBrillo{0%,62%{left:-60%}82%,100%{left:125%}}
+@keyframes insigniaLuz{
+  0%,60%,100%{filter:brightness(1);box-shadow:0 0 18px rgba(30,216,255,.35),0 4px 14px rgba(0,0,0,.4)}
+  66%{filter:brightness(1.25);box-shadow:0 0 26px rgba(30,216,255,.7),0 0 10px rgba(255,255,255,.35),0 4px 14px rgba(0,0,0,.4)}
+  70%{filter:brightness(1.05)}
+  74%{filter:brightness(1.22);box-shadow:0 0 24px rgba(30,216,255,.6),0 4px 14px rgba(0,0,0,.4)}
+  84%{filter:brightness(1);box-shadow:0 0 18px rgba(30,216,255,.35),0 4px 14px rgba(0,0,0,.4)}}
+
+/* Pantalla de "Próximamente" / "Proyecto habilitado" */
+.wrap.modo-aviso .belt,.wrap.modo-aviso #contenido,.wrap.modo-aviso #vacio{display:none!important}
+.aviso{margin-top:8px;display:flex;min-height:62vh}
+.aviso.hidden{display:none!important}
+.aviso-caja{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:30px 20px;overflow:hidden}
+.aviso-caja::before,.aviso-caja::after{width:26px!important;height:26px!important}
+.aviso-fondo{position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(600px 300px at 50% 45%,rgba(30,216,255,.09),transparent 70%),
+    repeating-linear-gradient(135deg,rgba(30,216,255,.025) 0 14px,transparent 14px 28px)}
+.aviso-ruta{position:relative;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.aviso-ruta b{color:var(--cyan);font-weight:600}
+.aviso-icono{position:relative;width:96px;height:96px;display:grid;place-items:center;border-radius:50%;color:var(--accent);
+  border:2px solid rgba(255,200,58,.7);background:radial-gradient(circle,rgba(255,200,58,.12),transparent 70%);
+  box-shadow:0 0 30px rgba(255,200,58,.3),inset 0 0 18px rgba(255,200,58,.2)}
+.aviso-icono svg{width:50px;height:50px}
+.aviso.ok .aviso-icono{color:var(--cyan);border-color:rgba(30,216,255,.8);background:radial-gradient(circle,rgba(30,216,255,.14),transparent 70%);
+  box-shadow:0 0 30px rgba(30,216,255,.35),inset 0 0 18px rgba(30,216,255,.2)}
+.aviso .aviso-titulo{position:relative;margin:0;font:700 clamp(2rem,10vw,5.2rem)/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.06em;
+  background:linear-gradient(180deg,#fff,#9FC3E8);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 18px rgba(30,216,255,.35))}
+.aviso .aviso-proy{position:relative;margin:0;font:700 1.7rem/1.15 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--ink)}
+.aviso .aviso-proy small{display:block;font:500 .78rem/1.3 "Barlow",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.aviso .aviso-sub{position:relative;max-width:680px;margin:0;color:var(--muted);font-size:1.05rem;line-height:1.45}
+.aviso .est{position:relative;font-size:.8rem;padding:6px 14px}
+.aviso .linea-carga{position:relative;width:220px;height:3px;border-radius:3px;overflow:hidden;background:var(--line)}
+.aviso .linea-carga::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-40%;background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  animation:carga 2.6s ease-in-out infinite}
+.aviso.ok .linea-carga::after{background:linear-gradient(90deg,transparent,var(--cyan),transparent)}
+@keyframes carga{to{left:100%}}
+
+@media (max-width:1000px){
+  html:not(.escala) .autor{grid-template-columns:1fr}
+  html:not(.escala) .marca{justify-self:start}
+  html:not(.escala) .derecha{justify-content:space-between;flex-wrap:wrap}
+  html:not(.escala) .calidra{margin:0}
+  html:not(.escala) .menu{min-width:0;width:min(94vw,460px)}
+}
+@media (max-width:600px){ .aviso .aviso-titulo{letter-spacing:.02em} .nom-planta,.autor h1{font-size:1.4rem} .calidra img{height:52px} .aviso-icono{width:76px;height:76px} .aviso-icono svg{width:40px;height:40px} }
+
+/* tamaños en modo pantalla completa */
+html.escala .nom-planta{font-size:1.25rem}
+html.escala .selector .tri{width:18px;height:18px;font-size:9px;border-radius:5px}
+html.escala .etq{padding:0 5px;margin-right:5px}
+html.escala .calidra{padding:0;border-radius:7px}
+html.escala .calidra img{height:48px;border-radius:7px}
+html.escala .derecha{gap:12px}
+html.escala .menu{top:calc(100% + 8px);min-width:560px;max-width:620px}
+html.escala #aviso{flex:1;min-height:0;margin-top:6px}
+html.escala .aviso-titulo{font-size:5.4rem}
+
+/* ---- v7: cámara junto a México y bloque de aprobación ---- */
+.ubicacion .camhead{margin-left:2px}
+.sep-cred{width:1px;align-self:stretch;margin:4px 0;background:linear-gradient(180deg,transparent,rgba(255,200,58,.55),transparent)}
+html.escala .autor{grid-template-columns:auto minmax(0,1fr) auto}
+html.escala .marca{min-width:0;max-width:100%}
+html.escala .marca .sistema{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.05em}
+html.escala .autor{column-gap:16px}
+html.escala .ubicacion{gap:10px}
+html.escala .mexico svg{width:38px}
+html.escala .derecha{gap:12px}
+html.escala .calidra{margin:0 18px 0 auto}
+.autor .sello-ok{color:var(--ok);border-color:var(--ok);box-shadow:0 0 16px rgba(37,226,129,.4),inset 0 0 10px rgba(37,226,129,.25);
+  background:radial-gradient(circle,rgba(37,226,129,.14),transparent 70%)}
+.autor .sello-ok svg{width:58%;height:58%}
+.aprobacion small{color:var(--ok)!important}
+@media (max-width:1000px){ html:not(.escala) .sep-cred{display:none} html:not(.escala) .derecha .credito{flex:1 1 100%;justify-content:flex-end} }
+/* ---- Acceso a la historia del proyecto (botón RPF) ---- */
+.autor button.sello-rpf{padding:0;cursor:pointer;font-family:"Barlow Condensed",sans-serif;font-weight:700;transition:transform .15s,box-shadow .15s}
+.autor button.sello-rpf:hover{transform:scale(1.08);border-color:var(--accent);box-shadow:0 0 22px rgba(255,200,58,.75),inset 0 0 10px rgba(255,200,58,.35)}
+dialog#dlgRPF{border:1px solid rgba(255,200,58,.45);border-radius:12px;padding:18px 20px;max-width:340px;width:calc(100% - 32px);background:var(--surface);color:var(--ink);box-shadow:0 0 40px rgba(255,200,58,.2)}
+dialog#dlgRPF::backdrop{background:rgba(2,6,14,.7);backdrop-filter:blur(2px)}
+#formRPF{display:grid;gap:8px}
+#formRPF h2{font:700 1.1rem/1.2 "Barlow Condensed","Arial Narrow",sans-serif;margin:0;color:var(--accent)}
+#formRPF input{font:inherit;font-size:1rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface2);color:var(--ink);letter-spacing:.2em}
+
+/* =================== Saco sucio TB06 =================== */
+:root{--sucio:#FF4D61;--limpio:#25E281;--roto:#B86BFF;--ton:#25E281;--nominal:#FF4D61}
+html.escala .dos{grid-template-columns:minmax(0,11fr) minmax(0,4.6fr)}
+html.escala #resumen{grid-template-columns:minmax(0,1.15fr) repeat(10,minmax(0,1fr))}
+@media (min-width:1201px){#resumen{grid-template-columns:minmax(0,1.15fr) repeat(10,minmax(0,1fr))}}
+.cell .v.grande{font-size:1.5rem!important;line-height:1.05}
+.t-CUMPLE{background:var(--ok);box-shadow:0 0 8px rgba(37,226,129,.4)} .t-NOCUMPLE{background:var(--bad);color:#fff}
+.t-CON_SACOS{background:var(--ok)} .t-ROTO{background:var(--roto);color:#fff}
+.strip-turnos{position:absolute;inset:0;pointer-events:none}
+.strip-turnos i{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#EAF3FF;box-shadow:0 0 6px #fff;opacity:.85}
+.strip-turnos b{position:absolute;top:-1px;transform:translateX(4px);font:700 .58rem/1 "Barlow",sans-serif;color:#04101F;background:#EAF3FF;border-radius:3px;padding:1px 3px}
+/* en vivo */
+.vivo .marco{display:flex;align-items:center;justify-content:center}
+.vivo .marco img{object-fit:contain}
+.vivo .sobre{position:absolute;left:12px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.vivo .sobre span{font:700 .8rem/1 "Barlow Condensed",sans-serif;padding:5px 9px;border-radius:6px;background:rgba(4,10,20,.78);border:1px solid rgba(30,216,255,.35);color:var(--ink)}
+.vivo .sobre span b{color:var(--cyan);font-size:1rem}
+.fuera{animation:aviso 1.2s ease-in-out infinite!important;border-color:rgba(255,77,97,.8)!important;border-left-color:var(--bad)!important;background:rgba(255,77,97,.16)!important;color:#FFC2C9!important}
+.live.off{color:var(--bad)}
+.demo-banda{position:fixed;right:10px;bottom:8px;z-index:60;font:700 .72rem/1 "Barlow",sans-serif;letter-spacing:.08em;padding:6px 10px;border-radius:6px;
+  color:#04101F;background:var(--accent);box-shadow:0 0 14px rgba(255,200,58,.5)}
+/* turnos */
+.turnos{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:5px;flex:1;min-height:0;margin-top:3px}
+.turno{position:relative;display:grid;grid-template-columns:76px repeat(4,minmax(0,1fr));align-items:center;gap:6px;padding:3px 8px;border-radius:8px;
+  background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--line);min-height:0;overflow:hidden}
+.turno.actual{border-color:var(--cyan);box-shadow:0 0 14px rgba(30,216,255,.3)}
+.turno.dia{border-color:rgba(255,200,58,.6);background:linear-gradient(180deg,rgba(255,200,58,.12),var(--surface))}
+.turno .nom{font:700 1rem/1 "Barlow Condensed",sans-serif}
+.turno .nom small{display:block;font:500 .6rem/1.3 "Barlow",sans-serif;color:var(--muted);letter-spacing:.02em}
+.turno .nom em{display:inline-block;font:700 .52rem/1 "Barlow",sans-serif;font-style:normal;color:#04101F;background:var(--cyan);border-radius:3px;padding:2px 4px;margin-top:2px}
+.turno .kv{min-width:0}
+.turno .kv .k{font-size:.58rem;color:var(--muted);line-height:1.1;white-space:nowrap}
+.turno .kv .v{font:700 1.15rem/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.turno .kv .v small{font-size:.66rem;color:var(--muted);font-weight:500}
+.turno .barra{position:absolute;left:0;bottom:0;height:3px;background:var(--line);right:0}
+.turno .barra i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#7CF5B5);box-shadow:0 0 6px var(--ok)}
+.turno .barra i.bajo{background:linear-gradient(90deg,var(--bad),#FF8A95);box-shadow:0 0 6px var(--bad)}
+.ok{color:var(--ok)} .mal{color:var(--bad)}
+/* últimos sacos en vivo */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:3px}
+.kpi{padding:4px 8px;border-radius:8px;background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--line)}
+.kpi .k{font-size:.6rem;color:var(--muted);letter-spacing:.05em;white-space:nowrap}
+.kpi .v{font:700 1.45rem/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:.7rem;color:var(--muted);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px;margin-top:6px;flex:1;min-height:0;overflow:hidden}
+.chip{font:700 .78rem/1 "Barlow Condensed",sans-serif;padding:4px 7px;border-radius:5px;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip small{font:500 .58rem/1 "Barlow",sans-serif;opacity:.85;margin-left:3px}
+.chip.ok{background:#16A85C;color:#fff} .chip.mal{background:#D93246;color:#fff} .chip.roto{background:#7E3FC4;color:#fff}
+.chip.nuevo{animation:entraChip .7s ease-out}
+@keyframes entraChip{from{transform:scale(1.35);box-shadow:0 0 18px #fff}to{transform:none}}
+.grande-ton{font:700 1.05rem/1 "Barlow Condensed",sans-serif}
+html.escala .fila3 .panel{display:flex;flex-direction:column}
+.live{white-space:nowrap}
+/* columna izquierda: imagen completa (proporción de la pantalla del programa) + turnos */
+html.escala .izq .vivo{flex:0 0 auto}
+html.escala .izq .vivo figure{flex:none}
+html.escala .izq .vivo .marco{flex:none}
+html.escala .izq .vivo img{height:auto;width:100%;aspect-ratio:auto 1920/590;background:#000}
+html.escala .izq .calidad{flex:1 1 0;display:flex;flex-direction:column;min-height:0}
+html.escala #pUltimos{grid-column:1/-1}
+.ult-cuerpo{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;flex:1;min-height:0}
+html.escala .ult-cuerpo{grid-template-columns:minmax(0,.8fr) minmax(0,2.2fr)}
+html.escala .ult-cuerpo .kpis{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr));margin:0}
+html.escala .ult-cuerpo .chips{margin:0}
+/* resumen: 11 tarjetas, sin ícono para que quepan los números */
+html.escala #resumen .cell{padding-right:6px}
+html.escala #resumen .cell .ico{display:none}
+html.escala #resumen .cell .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+html.escala .dos{grid-template-columns:minmax(0,12fr) minmax(0,4.4fr)}
+.turno .nom em{position:absolute;top:3px;right:6px;margin:0}
+.turno{padding-right:10px}
+html:not(.escala) .vivo img{height:auto!important;aspect-ratio:auto 1920/590!important}
+@media (max-width:760px){
+  .turno{grid-template-columns:72px repeat(2,minmax(0,1fr));row-gap:2px;padding:6px 8px 8px}
+  .turno .nom{grid-row:span 2}
+  .turnos{grid-template-rows:none}
+  .demo-banda{position:static;display:block;margin:8px 14px;text-align:center}
+  .demo-banda.hidden{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-roca" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 17l3-7 5-3 6 2 4 6-2 4H5z"/><path d="M8 11l3 3 4-2 3 3"/></symbol>
+  <symbol id="i-reloj" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+  <symbol id="i-excel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></symbol>
+  <symbol id="i-camara" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></symbol>
+  <symbol id="i-curva" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 20h18M4 17c4-1 5-9 8-10s4 6 8 7"/></symbol>
+  <symbol id="i-prom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 20h18M4 16l4-5 4 3 4-6 4 4"/><path d="M4 12h16" stroke-dasharray="2 2"/></symbol>
+  <symbol id="i-gota" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3s6 6.5 6 11a6 6 0 11-12 0c0-4.5 6-11 6-11z"/></symbol>
+  <symbol id="i-meta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-pulso" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-6 4 12 2-6h6"/></symbol>
+  <symbol id="i-ton" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 20V12M11 20V8M16 20v-6M21 4l-6 5-4-2-6 5"/></symbol>
+  <symbol id="i-saco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h10l-1 3H8z"/><path d="M8 6c-2 3-3 6-3 9 0 3 2 6 7 6s7-3 7-6c0-3-1-6-3-9"/><path d="M9 13h6M10 16h4"/></symbol>
+  <symbol id="i-espera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/><path d="M9.5 18.5h5" stroke-width="2"/></symbol>
+  <symbol id="i-engrane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="7"/></symbol>
+  <symbol id="i-planta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 21V11l5 3V11l5 3V6h3v-3h3v18z"/><path d="M7 17h2M12 17h2"/></symbol>
+  <symbol id="i-lista" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+</svg>
+<div class="wrap">
+  <section class="autor" aria-label="Encabezado">
+    <span class="brillo" aria-hidden="true"></span>
+    <div class="ubicacion">
+      <div class="logo" aria-hidden="true"><svg><use href="#i-pin"/></svg></div>
+      <div class="sel-wrap">
+        <div class="sistema">Región: <b>Centro Oriente</b></div>
+        <button class="selector" id="btnPlanta" aria-haspopup="listbox" aria-expanded="false" aria-controls="menuPlanta" title="Elegir planta">
+          <span class="nom-planta">Planta <span id="nomPlanta">Progreso</span></span><span class="tri" aria-hidden="true">▼</span>
+        </button>
+        <ul class="menu" id="menuPlanta" role="listbox" aria-label="Plantas de la Región Centro Oriente" hidden></ul>
+      </div>
+      <div class="mexico" aria-hidden="true">
+        <svg viewBox="0 0 100 60"><path d="M6 3l4 0 5 11 7 13-1 3-7-11-6-11zM15 3l20 2 10 6 8-2 7 3 2 9 4 11 8 6 9-3 6-5 4 5-3 6-8 2-6 0-3 4-7 3-9-1-11-5-8-6-6-9-6-11-6-6z"/></svg>
+        <span>MÉXICO</span>
+      </div>
+      <svg class="camhead" aria-hidden="true"><use href="#i-camara"/></svg>
+    </div>
+    <div class="marca">
+      <div class="logo" aria-hidden="true"><svg><use id="icoProyecto" href="#i-saco"/></svg></div>
+      <div class="sel-wrap">
+        <div class="sistema"><span class="etq">PROYECTO</span><span id="sistemaTxt">Envase · Sistema de monitoreo de saco sucio en línea</span></div>
+        <h1><button class="selector" id="btnProyecto" aria-haspopup="listbox" aria-expanded="false" aria-controls="menuProyecto" title="Elegir proyecto">
+          <span id="titulo">Porcentaje de saco sucio TB06</span><span class="tri" aria-hidden="true">▼</span>
+        </button></h1>
+        <ul class="menu" id="menuProyecto" role="listbox" aria-label="Proyectos de la planta" hidden></ul>
+      </div>
+    </div>
+    <div class="derecha">
+      <div class="calidra"><img src="data:image/png;base64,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" alt="Calidra · Siempre ahí · RCO Región Centro Oriente"></div>
+      <div class="credito">
+        <div>
+          <small>Diseño y desarrollo</small>
+          <div class="nombre">Ing. René Pascual Fuentes</div>
+          <div class="cargo">Ingeniero Industrial · Ingeniero de Procesos</div>
+        </div>
+        <div class="sello" aria-hidden="true">RPF</div>
+      </div>
+      <span class="sep-cred" aria-hidden="true"></span>
+      <div class="credito aprobacion">
+        <div>
+          <small>Aprobación</small>
+          <div class="nombre">Ing. Cristian Mtz</div>
+          <div class="cargo">Gerente de Operaciones Regional</div>
+        </div>
+        <div class="sello sello-ok" aria-hidden="true" title="Aprobado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="belt" aria-label="Línea de tiempo del día">
+    <div class="belt-head">
+      <div class="clock"><span id="reloj">--:--</span></div>
+      <div class="grupo">
+        <button id="minAnt" aria-label="Minuto anterior con datos">◀ Min</button>
+        <button id="minSig" aria-label="Minuto siguiente con datos">Min ▶</button>
+        <button id="ultimo">Último</button>
+        <button id="zoomBtn">Día completo</button>
+      </div>
+      <span class="vsep"></span>
+      <section class="descarga" aria-label="Descargar datos en Excel">
+        <span class="titulo-desc"><svg class="ic"><use href="#i-excel"/></svg>EXCEL</span>
+        <label for="desde">Desde</label><input type="date" id="desde">
+        <label for="hasta">Hasta</label><input type="date" id="hasta">
+        <button class="btn-prim" id="descargar">Descargar Excel</button>
+        <span class="sub" id="estadoDescarga"></span>
+      </section>
+      <span class="sep"></span>
+      <div class="grupo" aria-label="Fecha">
+        <button id="diaAnt" aria-label="Día anterior">◀</button>
+        <input type="date" id="fecha" aria-label="Día de producción">
+        <button id="diaSig" aria-label="Día siguiente">▶</button>
+        <button id="hoy">Hoy</button>
+        <span class="sub">Día 07:00→07:00 · T1 07–15 · T2 15–22:30 · T3 22:30–07</span>
+      </div>
+      <span class="live" id="live"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8 8a6 6 0 000 8M16 8a6 6 0 010 8M5 5a10 10 0 000 14M19 5a10 10 0 010 14"/></svg><span id="liveTxt">En vivo</span></span>
+    </div>
+    <div class="track">
+      <canvas id="strip"></canvas>
+      <div class="strip-turnos" id="marcasTurno"></div>
+      <input type="range" id="slider" min="0" max="1439" step="1" value="0" aria-label="Hora del día">
+      <div id="cursor"></div>
+    </div>
+    <div class="pie-barra"><div class="hours" id="horas"></div></div>
+    <div class="pie-barra">
+      <p class="sub" id="estado">Cargando datos…</p>
+      <div class="legend">
+        <span><i style="background:var(--ok)"></i>Sacos ≤ <span class="metaTxt">30</span>% sucio</span>
+        <span><i style="background:var(--bad)"></i>Sacos &gt; <span class="metaTxt">30</span>% sucio</span>
+        <span><i style="background:var(--roto)"></i>Solo rotos</span>
+        <span><i style="background:var(--none)"></i>Vacío</span>
+        <span><i style="background:var(--paro)"></i>Paro</span>
+        <span><i style="background:transparent;border:1px solid var(--muted)"></i>Sin registro / sin señal</span>
+      </div>
+    </div>
+  </section>
+
+  <div id="vacio" class="empty hidden"></div>
+
+  <div id="contenido">
+    <div class="dos">
+      <div>
+        <h2 class="seccion"><svg class="ic"><use href="#i-lista"/></svg>RESUMEN DEL DÍA DE PRODUCCIÓN</h2>
+        <div class="grid" id="resumen"></div>
+      </div>
+      <div>
+        <h2 class="seccion"><svg class="ic"><use href="#i-reloj"/></svg><span id="tituloMinuto">MINUTO ELEGIDO</span></h2>
+        <div class="grid" id="datos"></div>
+      </div>
+    </div>
+
+    <div class="tablero" id="tablero">
+      <div class="izq" id="izq">
+        <section class="panel vivo" id="panelImagen" aria-label="Imagen en vivo">
+          <div class="panel-head">
+            <h2>EN VIVO</h2>
+            <div class="alert" id="alerta" role="status"></div>
+          </div>
+          <figure>
+            <div class="marco"><img id="imgVivo" alt="Imagen en vivo de la banda de sacos (vista real y rayos X)"><svg class="camimg" aria-hidden="true"><use href="#i-camara"/></svg><span class="envivo" id="envivoMarca">EN VIVO</span></div>
+            <figcaption id="imgHora">Esperando imagen…</figcaption>
+          </figure>
+        </section>
+        <section class="panel calidad" id="pTurnos" aria-label="Producción por turno">
+          <div class="panel-head">
+            <h2><svg class="ic"><use href="#i-reloj"/></svg>PRODUCCIÓN POR TURNO</h2>
+            <div class="estado-cumpl" id="estadoTurnos"></div>
+          </div>
+          <div class="turnos" id="turnos"></div>
+        </section>
+      </div>
+      <div class="fila3" id="fila3">
+        <section class="panel destacado" id="pTon" aria-label="Toneladas del día contra la meta">
+          <div class="panel-head">
+            <h2><svg class="ic"><use href="#i-ton"/></svg>TONELADAS vs META <span id="metaTonTxt">800</span> t</h2>
+            <div class="estado-cumpl" id="estadoTon"></div>
+          </div>
+          <p>Línea roja: plan 07:00 → 07:00 · verde: real acumulado (sacos buenos × <span class="pesoTxt">25</span> kg; los rotos no cuentan)</p>
+          <div class="chartbox"><canvas id="gTon"></canvas></div>
+        </section>
+        <section class="panel" id="pSucio" aria-label="Porcentaje de saco sucio del día">
+          <div class="panel-head">
+            <h2><svg class="ic"><use href="#i-gota"/></svg>% SACO SUCIO · DÍA</h2>
+            <div class="estado-cumpl" id="estadoSucio"></div>
+          </div>
+          <p>Barras: % sucio promedio por bloque · verde ≤ meta · rojo arriba · línea azul: promedio acumulado del día</p>
+          <div class="chartbox"><canvas id="gSucio"></canvas></div>
+        </section>
+        <section class="panel" id="pRitmo" aria-label="Ritmo de envasado">
+          <div class="panel-head">
+            <h2><svg class="ic"><use href="#i-pulso"/></svg>RITMO · t/h</h2>
+            <div class="estado-cumpl" id="estadoRitmo"></div>
+          </div>
+          <p>Barras: t/h promedio por bloque (sacos/min en el detalle) · línea roja: ritmo necesario para la meta</p>
+          <div class="chartbox"><canvas id="gRitmo"></canvas></div>
+        </section>
+        <section class="panel" id="pBanda" aria-label="Estado de la banda por hora">
+          <div class="panel-head">
+            <h2><svg class="ic"><use href="#i-engrane"/></svg>ESTADO DE LA BANDA POR HORA</h2>
+            <div class="estado-cumpl" id="estadoBanda"></div>
+          </div>
+          <p>Minutos de cada hora: con sacos · vacío (banda corriendo sin sacos) · paro (banda o saco inmóvil) · sin señal</p>
+          <div class="chartbox"><canvas id="gBanda"></canvas></div>
+        </section>
+        <section class="panel" id="pUltimos" aria-label="Últimos sacos en vivo">
+          <div class="panel-head">
+            <h2><svg class="ic"><use href="#i-saco"/></svg>ÚLTIMOS SACOS · EN VIVO</h2>
+            <div class="estado-cumpl" id="estadoUltimos"></div>
+          </div>
+          <div class="ult-cuerpo"><div class="kpis" id="kpis"></div><div class="chips" id="chips"></div></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <section class="aviso hidden" id="aviso" aria-live="polite">
+    <div class="panel aviso-caja">
+      <span class="aviso-fondo" aria-hidden="true"></span>
+      <div class="aviso-ruta" id="avisoRuta"></div>
+      <div class="aviso-icono" aria-hidden="true"><svg><use id="avisoIco" href="#i-espera"/></svg></div>
+      <span class="est" id="avisoEstado"></span>
+      <h2 class="aviso-titulo" id="avisoTitulo">PRÓXIMAMENTE</h2>
+      <p class="aviso-proy" id="avisoProy"></p>
+      <p class="aviso-sub" id="avisoSub"></p>
+      <div class="linea-carga" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <footer>© 2026 <b>Ing. René Pascual Fuentes</b> · Ingeniero Industrial · Ingeniero de Procesos</footer>
+</div>
+<div class="demo-banda hidden" id="demoBanda">MODO DEMOSTRACIÓN · datos simulados (falta el ID de la hoja)</div>
+
+<script>
+// ================= CONFIGURACIÓN =================
+const ID_HOJA = "PEGA_AQUI_EL_ID_DE_TU_HOJA";   // ID de la hoja "SacoSucioTB06": lo que va entre /d/ y /edit en su link
+const PESO_SACO_KG = 25;        // kg por saco
+const META_TON_DIA = 800;       // toneladas por día de producción (07:00 a 07:00)
+const META_SUCIO = 30;          // % de saco sucio máximo aceptable
+const VIVO_SEG = 1;             // cada cuántos segundos se lee el renglón en vivo (foto + datos)
+const DATOS_SEG = 20;           // cada cuántos segundos se leen los minutos del día
+const FUERA_LINEA_SEG = 25;     // sin datos nuevos por más de esto = FUERA DE LÍNEA
+const MIN_SEG_MOV = 3;          // s con la banda en movimiento dentro de un minuto para contarla trabajando
+const URL_GRANULOMETRIA = "https://ingprocesos-test.github.io/monitoreo/";
+const INICIO_JORNADA = 7 * 60;
+const TURNOS = [ { t: 1, ini: 0, fin: 480, h: "07:00 – 15:00" },      // minutos desde las 07:00
+                 { t: 2, ini: 480, fin: 930, h: "15:00 – 22:30" },
+                 { t: 3, ini: 930, fin: 1440, h: "22:30 – 07:00" } ];
+// =================================================
+const DEMO = new URLSearchParams(location.search).has("demo") || ID_HOJA.startsWith("PEGA_AQUI");
+
+const $ = id => document.getElementById(id);
+Chart.defaults.devicePixelRatio = (window.devicePixelRatio || 1) * Math.max(1, window.ESCALA || 1);
+Chart.defaults.font.family = '"Barlow", system-ui, sans-serif';
+Chart.defaults.font.size = 11;
+Chart.defaults.color = "#86A0BE";
+Chart.defaults.borderColor = "#1A3358";
+Chart.defaults.plugins.tooltip.backgroundColor = "rgba(6,16,32,.95)";
+Chart.defaults.plugins.tooltip.borderColor = "rgba(30,216,255,.4)";
+Chart.defaults.plugins.tooltip.borderWidth = 1;
+Chart.defaults.plugins.legend.labels.usePointStyle = true;
+Chart.defaults.plugins.legend.labels.pointStyleWidth = 10;
+Chart.defaults.plugins.legend.labels.boxHeight = 6;
+Chart.defaults.plugins.legend.labels.padding = 6;
+Chart.defaults.plugins.legend.labels.font = { size: 10.5 };
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const rgba = (hex, a) => { const h = hex.replace("#", ""); const n = parseInt(h.length === 3 ? h.replace(/./g, "$&$&") : h, 16);
+  return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
+const relleno = (v, a = .45) => c => { const ch = c.chart, ar = ch.chartArea, col = v.startsWith("#") ? v : css(v);
+  if (!ar) return rgba(col, a * .5);
+  const g = ch.ctx.createLinearGradient(0, ar.top, 0, ar.bottom); g.addColorStop(0, rgba(col, a)); g.addColorStop(1, rgba(col, 0)); return g; };
+const num = v => { if (v === null || v === undefined || v === "") return null; if (typeof v === "number") return v;
+  const n = parseFloat(String(v).replace(",", ".")); return isNaN(n) ? null : n; };
+const f1 = (v, d = 1) => v === null || v === undefined || isNaN(v) ? "—" : Number(v).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+const ent = v => Math.round(v || 0).toLocaleString("es-MX");
+
+// ---------- Fechas: día de producción 07:00 → 07:00 ----------
+const hhmm = m => { const c = ((m + INICIO_JORNADA) % 1440 + 1440) % 1440; return String(Math.floor(c / 60)).padStart(2, "0") + ":" + String(c % 60).padStart(2, "0"); };
+const isoDe = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
+const sumarDias = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return isoDe(d); };
+const jornadaHoy = () => isoDe(new Date(Date.now() - INICIO_JORNADA * 60000));
+const minutoJornadaAhora = () => { const n = new Date(); return ((n.getHours() * 60 + n.getMinutes() - INICIO_JORNADA) % 1440 + 1440) % 1440; };
+const minutoDe = h => { const m = /^(\d{1,2}):(\d{2})/.exec(h || ""); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+const minJornada = hora => ((minutoDe(hora) - INICIO_JORNADA) % 1440 + 1440) % 1440;
+const turnoDeMin = m => (TURNOS.find(t => m >= t.ini && m < t.fin) || TURNOS[2]).t;
+const msDe = t => { const m = /(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2}):(\d{2})/.exec(t || "");
+  return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() : null; };
+const durSeg = s => { s = Math.max(0, Math.round(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return h ? `${h}<small> h</small> ${String(m).padStart(2, "0")}<small> min</small>` : `${m}<small> min</small> ${String(x).padStart(2, "0")}<small> s</small>`; };
+const durMin = min => durSeg(min * 60);
+
+// ---------- Lectura de Google Sheets (JSONP, funciona en GitHub Pages y con doble clic) ----------
+function pedirGoogle(url) {
+  return new Promise((resolve, reject) => {
+    const cb = "gv_" + Date.now() + "_" + Math.floor(Math.random() * 1e6);
+    const s = document.createElement("script");
+    const fin = () => { clearTimeout(t); delete window[cb]; s.remove(); };
+    const t = setTimeout(() => { fin(); reject(new Error("Google no respondió a tiempo")); }, 20000);
+    window[cb] = json => { fin(); resolve(json); };
+    s.onerror = () => { fin(); reject(new Error("no se pudo conectar con Google")); };
+    s.src = url + "&tqx=" + encodeURIComponent("out:json;responseHandler:" + cb);
+    document.head.appendChild(s);
+  });
+}
+async function consultar(hoja, consulta) {
+  const url = `https://docs.google.com/spreadsheets/d/${ID_HOJA}/gviz/tq?headers=1&sheet=${encodeURIComponent(hoja)}&tq=${encodeURIComponent(consulta)}&t=${Date.now()}`;
+  const json = await pedirGoogle(url);
+  if (json.status === "error") { const e = new Error(json.errors?.[0]?.detailed_message || "Error en la consulta"); e.sinHoja = /sheet|hoja/i.test(e.message); throw e; }
+  const cols = json.table.cols.map((c, i) => (c.label || c.id || "c" + i).trim());
+  return json.table.rows.map(r => { const o = {};
+    cols.forEach((c, i) => { const cell = r.c[i]; o[c] = !cell ? "" : typeof cell.v === "number" ? cell.v : (cell.v ?? cell.f ?? ""); });
+    return o; });
+}
+const NUMS = ["turno", "sacos", "rotos", "kg", "ton_hora", "pct_sucio_prom", "pct_sucio_max", "sacos_fuera_meta", "sacos_dia", "rotos_dia", "ton_dia",
+  "pct_sucio_dia", "seg_con_sacos", "seg_vacio", "seg_paro", "seg_sin_senal", "seg_movimiento"];
+// Un renglón por minuto (si el programa se reinició a media hora, se suman los dos renglones del mismo minuto)
+function normalizar(lista, fecha) {
+  const porMin = new Map();
+  lista.filter(o => o.hora && String(o.dia_produccion) === fecha).forEach(o => {
+    NUMS.forEach(k => o[k] = num(o[k]));
+    const m = minJornada(o.hora), a = porMin.get(m);
+    if (!a) { o._m = m; porMin.set(m, o); return; }
+    const sp = (a.pct_sucio_prom || 0) * (a.sacos || 0) + (o.pct_sucio_prom || 0) * (o.sacos || 0);
+    ["sacos", "rotos", "kg", "sacos_fuera_meta", "seg_con_sacos", "seg_vacio", "seg_paro", "seg_sin_senal", "seg_movimiento"].forEach(k => a[k] = (a[k] || 0) + (o[k] || 0));
+    a.pct_sucio_prom = a.sacos ? sp / a.sacos : null;
+    a.pct_sucio_max = Math.max(a.pct_sucio_max || 0, o.pct_sucio_max || 0) || null;
+    a.ton_hora = (a.sacos || 0) * PESO_SACO_KG * 60 / 1000;
+    ["sacos_dia", "rotos_dia", "ton_dia", "pct_sucio_dia"].forEach(k => { if (o[k] !== null) a[k] = o[k]; });
+  });
+  return [...porMin.values()].sort((a, b) => a._m - b._m);
+}
+async function leerDia(fecha) {
+  if (DEMO) return demoDia(fecha);
+  try { return normalizar(await consultar("SacoSucioTB06_" + fecha.slice(0, 7), `select * where A = '${fecha}'`), fecha); }
+  catch (e) { if (e.sinHoja) return []; throw e; }
+}
+async function leerVivo() {
+  if (DEMO) return demoVivo();
+  const r = await consultar("SacoSucioTB06_vivo", "select *");
+  const f = r[0]; if (!f) return null;
+  let datos = null; try { datos = JSON.parse(f.datos); } catch (e) { return null; }
+  const n = num(f.trozos) || 0; let img = "";
+  for (let i = 1; i <= n; i++) img += f["img" + i] || "";
+  return { actualizado: String(f.actualizado), datos, img: img.length > 100 ? "data:image/jpeg;base64," + img : null };
+}
+
+// ---------- Estado ----------
+let filas = [], idx = -1, zoom = true, rIni = 0, rFin = 1440, vivo = null, timerDatos = null, timerVivo = null;
+let gTon = null, gSucio = null, gRitmo = null, gBanda = null;
+const esHoy = () => $("fecha").value === jornadaHoy();
+const vivoFresco = () => vivo && vivo.datos && msDe(vivo.datos.ts) && (Date.now() - msDe(vivo.datos.ts)) / 1000 <= FUERA_LINEA_SEG;
+const vivoDelDia = () => vivoFresco() && vivo.datos.dia === $("fecha").value;
+
+function calcularRango() {
+  if (!zoom || !filas.length) { rIni = 0; rFin = 1440; }
+  else {
+    const mins = filas.map(f => f._m);
+    let lo = Math.min(...mins), hi = Math.max(...mins);
+    if (esHoy()) hi = Math.max(hi, minutoJornadaAhora());
+    rIni = Math.max(0, Math.floor((lo - 15) / 60) * 60);
+    rFin = Math.min(1440, Math.ceil((hi + 15) / 60) * 60);
+    if (rFin - rIni < 120) { rFin = Math.min(1440, rIni + 120); rIni = Math.max(0, rFin - 120); }
+  }
+  const slider = $("slider"); slider.min = rIni; slider.max = rFin - 1;
+  const horas = (rFin - rIni) / 60;
+  $("strip").style.background = `repeating-linear-gradient(90deg,transparent 0 calc(100%/${horas} - 1px),var(--line) calc(100%/${horas} - 1px) calc(100%/${horas}))`;
+  const paso = pasoHoras() * 60, et = [];
+  for (let m = rIni; m <= rFin; m += paso) et.push(`<span style="left:${(m - rIni) / (rFin - rIni) * 100}%">${hhmm(m)}</span>`);
+  if ((rFin - rIni) % paso) et.push(`<span style="left:100%">${hhmm(rFin)}</span>`);
+  $("horas").innerHTML = et.join("");
+  $("marcasTurno").innerHTML = TURNOS.filter(t => t.ini > rIni && t.ini < rFin).map(t => `<i style="left:${pct(t.ini)}%"></i><b style="left:${pct(t.ini)}%">T${t.t}</b>`).join("")
+    + (rIni < 480 ? `<b style="left:0%;transform:none">T${turnoDeMin(rIni)}</b>` : "");
+  $("zoomBtn").textContent = zoom ? "Día completo" : "Acercar";
+}
+const pasoHoras = () => { const h = (rFin - rIni) / 60; return h <= 4 ? 1 : h <= 10 ? 2 : h <= 16 ? 3 : 6; };
+const pct = m => (m - rIni) / (rFin - rIni) * 100;
+
+// ---------- Cálculos del día ----------
+function agregado(lista) {
+  const a = { sacos: 0, rotos: 0, sp: 0, fuera: 0, con: 0, vac: 0, paro: 0, sin: 0, mov: 0 };
+  lista.forEach(f => { a.sacos += f.sacos || 0; a.rotos += f.rotos || 0; a.sp += (f.pct_sucio_prom || 0) * (f.sacos || 0); a.fuera += f.sacos_fuera_meta || 0;
+    a.con += f.seg_con_sacos || 0; a.vac += f.seg_vacio || 0; a.paro += f.seg_paro || 0; a.sin += f.seg_sin_senal || 0; a.mov += f.seg_movimiento || 0; });
+  a.ton = a.sacos * PESO_SACO_KG / 1000; a.prom = a.sacos ? a.sp / a.sacos : null;
+  return a;
+}
+// Totales del día: los minutos ya guardados + (si es hoy y está en línea) lo que va del minuto actual
+function totalesDia() {
+  const a = agregado(filas);
+  if (esHoy() && vivoDelDia()) {
+    const d = vivo.datos;
+    a.sacos = Math.max(a.sacos, d.sacos_dia); a.rotos = Math.max(a.rotos, d.rotos_dia); a.ton = a.sacos * PESO_SACO_KG / 1000;
+    if (d.prom_dia !== null) a.prom = d.prom_dia; a.fuera = Math.max(a.fuera, d.fuera_meta_dia || 0);
+  }
+  return a;
+}
+function totalesTurno(t) {
+  const T = TURNOS.find(x => x.t === t), a = agregado(filas.filter(f => f._m >= T.ini && f._m < T.fin));
+  if (esHoy() && vivoDelDia() && vivo.datos.turnos?.[t]) {
+    const v = vivo.datos.turnos[t];
+    if (v.sacos >= a.sacos) { a.sacos = v.sacos; a.rotos = v.rotos; a.ton = v.ton; a.prom = v.prom; a.fuera = v.fuera_meta; }
+  }
+  return a;
+}
+// Ciclo productivo: del primer movimiento de la banda (arranque) al último (paro)
+function cicloDia(lista) {
+  let arr = null, ult = null, paroC = 0, pend = 0;
+  lista.forEach(f => {
+    const p = f.seg_paro || 0;
+    if ((f.seg_movimiento || 0) >= MIN_SEG_MOV || (f.sacos || 0) > 0) { if (arr === null) arr = f._m; else paroC += pend; pend = 0; paroC += p; ult = f._m; }
+    else if (arr !== null) pend += p;
+  });
+  return { arr, fin: ult === null ? null : ult + 1, ult, paroC: paroC / 60 };
+}
+
+// ---------- Carga ----------
+async function cargar(mantener) {
+  if (!tableroActivo()) return;
+  const fecha = $("fecha").value, estabaAlFinal = idx === filas.length - 1;
+  $("estado").textContent = "Cargando datos…";
+  try {
+    const nuevas = await leerDia(fecha);
+    const mAntes = filas[idx]?._m;
+    filas = nuevas;
+    if (!filas.length) { idx = -1; $("vacio").classList.remove("hidden");
+      $("vacio").textContent = esHoy() ? "Todavía no hay minutos guardados en este día de producción. Los números en vivo se muestran abajo." : `No hay registros del día de producción ${fecha}. Elige otro día con las flechas o el calendario.`; }
+    else { $("vacio").classList.add("hidden");
+      idx = mantener && !estabaAlFinal && mAntes !== undefined ? Math.max(0, filas.findIndex(f => f._m === mAntes)) : filas.length - 1; }
+    calcularRango(); dibujarTodo();
+    const ahora = new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    $("estado").textContent = `${filas.length} minutos con registro · actualizado ${ahora}` + (DEMO ? " · DEMOSTRACIÓN" : "");
+  } catch (e) {
+    $("estado").textContent = "No se pudieron leer los datos: " + e.message + ". Revisa tu conexión y que la hoja esté compartida como «Cualquier persona con el vínculo: Lector».";
+  }
+  clearInterval(timerDatos);
+  if (esHoy()) timerDatos = setInterval(() => {
+    if ($("fecha").value !== jornadaHoy()) { $("fecha").value = $("fecha").max = jornadaHoy(); idx = -1; cargar(false); } else cargar(true);
+  }, DATOS_SEG * 1000);
+  if (!mantener) $("desde").value = $("hasta").value = fecha;
+}
+function dibujarTodo() {
+  dibujarTira(); dibujarTon(); dibujarSucio(); dibujarRitmo(); dibujarBanda(); dibujarTurnos(); dibujarResumen(); seleccionar(idx, true);
+}
+
+// ---------- Tira del día ----------
+function colorMinuto(f) {
+  if (f.estado_banda === "SIN_SENAL" && !(f.sacos || f.rotos)) return null;
+  if ((f.sacos || 0) > 0) return (f.pct_sucio_prom ?? 0) > META_SUCIO ? css("--bad") : css("--ok");
+  if ((f.rotos || 0) > 0) return css("--roto");
+  return f.estado_banda === "PARO" ? css("--paro") : css("--none");
+}
+function dibujarTira() {
+  const c = $("strip"), dpr = (window.devicePixelRatio || 1) * Math.max(1, window.ESCALA || 1);
+  c.width = c.clientWidth * dpr; c.height = c.clientHeight * dpr;
+  const g = c.getContext("2d"); g.clearRect(0, 0, c.width, c.height);
+  const w = c.width / (rFin - rIni);
+  filas.forEach(f => { if (f._m < rIni || f._m >= rFin) return; const col = colorMinuto(f); if (!col) return;
+    g.fillStyle = col; g.fillRect((f._m - rIni) * w, 0, Math.max(w - (w > 4 ? 1 : 0), 1.5 * dpr), c.height); });
+}
+
+// ---------- Resumen ----------
+const ico = p => `<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg></span>`;
+function dibujarResumen() {
+  const a = totalesDia(), hoy = esHoy();
+  const cic = cicloDia(filas);
+  const enMarcha = hoy && cic.ult !== null && ((vivoDelDia() && vivo.datos.estado !== "PARO" && vivo.datos.estado !== "SIN_SENAL") || minutoJornadaAhora() - cic.ult <= 3);
+  const ciclo = cic.arr === null ? null : (enMarcha ? Math.max(cic.fin, minutoJornadaAhora() + 1) : cic.fin) - cic.arr;
+  const hm = ciclo === null ? null : Math.max(0, ciclo - cic.paroC);
+  const transcurridos = hoy ? minutoJornadaAhora() + 1 : 1440, limite = hoy ? Math.max(0, transcurridos - 2) : 1440;
+  const conFila = new Set(filas.map(f => f._m)); let faltan = 0;
+  for (let m = 0; m < limite; m++) if (!conFila.has(m)) faltan++;
+  const sinReg = faltan * 60 + a.sin;
+  const plan = META_TON_DIA * (hoy ? transcurridos : 1440) / 1440;
+  const cumpleS = a.prom === null ? "" : `<span class="tag t-${a.prom <= META_SUCIO ? "CUMPLE" : "NOCUMPLE"}">${a.prom <= META_SUCIO ? "CUMPLE" : "NO CUMPLE"}</span>`;
+  const extra = hoy && vivoDelDia() ? vivo.datos.minuto : null;
+  $("resumen").innerHTML = `
+    <div class="cell dest" style="--c:var(--cyan)">${ico('<path d="M7 3h10l-1 3H8z"/><path d="M8 6c-2 3-3 6-3 9 0 3 2 6 7 6s7-3 7-6c0-3-1-6-3-9"/>')}<div class="k">Sacos del día</div>
+      <div class="v grande" data-tween="sacos">${ent(a.sacos)}</div><div class="nota">${a.rotos ? `<span class="mal">${a.rotos} rotos</span> (no cuentan)` : "0 rotos"}</div></div>
+    <div class="cell dest" style="--c:var(--ok)">${ico('<path d="M3 16V8h10v8M13 11h4l3 3v2h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>')}<div class="k">Toneladas del día</div>
+      <div class="v">${f1(a.ton, 2)}<small> t</small></div><div class="nota">${f1(a.ton / META_TON_DIA * 100, 0)}% de ${META_TON_DIA} t · plan ${f1(plan, 0)} t</div></div>
+    <div class="cell dest" style="--c:${a.prom !== null && a.prom > META_SUCIO ? "var(--bad)" : "var(--ok)"}">${ico('<path d="M12 3s6 6.5 6 11a6 6 0 11-12 0c0-4.5 6-11 6-11z"/>')}<div class="k">% saco sucio del día</div>
+      <div class="v">${f1(a.prom, 1)}<small> %</small></div><div class="nota">${cumpleS} meta ≤ ${META_SUCIO}%</div></div>
+    <div class="cell" style="--c:var(--cyan)">${ico('<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z" fill="currentColor"/>')}<div class="k">Horario de arranque</div><div class="v">${cic.arr === null ? "—" : hhmm(cic.arr)}</div><div class="nota">primer movimiento</div></div>
+    <div class="cell" style="--c:var(--bad)">${ico('<circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6" fill="currentColor"/>')}<div class="k">Horario de paro</div><div class="v">${cic.fin === null ? "—" : enMarcha ? "En marcha" : hhmm(cic.fin)}</div><div class="nota">${enMarcha ? "últ. mov. " + hhmm(cic.ult) : "banda detenida"}</div></div>
+    <div class="cell" style="--c:var(--naranja)">${ico('<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>')}<div class="k">Tiempo de paro</div><div class="v">${cic.arr === null ? "—" : durMin(cic.paroC)}</div><div class="nota">dentro del ciclo · día ${durSeg(a.paro).replace(/<[^>]+>/g, "")}</div></div>
+    <div class="cell" style="--c:var(--paro)">${ico('<path d="M4 15h16M6 15l2-6h8l2 6"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/>')}<div class="k">Tiempo en vacío</div><div class="v">${durSeg(a.vac + (extra ? extra.seg_vacio : 0))}</div><div class="nota">banda sin sacos</div></div>
+    <div class="cell" style="--c:var(--warn)">${ico('<path d="M4 15h16"/><path d="M7 15l2-4 3 1 2-3 3 6"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/>')}<div class="k">Tiempo con sacos</div><div class="v">${durSeg(a.con + (extra ? extra.seg_con_sacos : 0))}</div><div class="nota">pasando sacos</div></div>
+    <div class="cell" style="--c:var(--cyan)">${ico('<path d="M20 12a8 8 0 11-3-6.2M20 4v4h-4"/>')}<div class="k">Ciclo productivo</div><div class="v">${ciclo === null ? "—" : durMin(ciclo)}</div><div class="nota">${ciclo === null ? "sin arranque" : enMarcha ? "ahora − arranque" : "paro − arranque"}</div></div>
+    <div class="cell dest" style="--c:var(--violeta)">${ico('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>')}<div class="k">H.M. (horas máquina)</div><div class="v">${hm === null ? "—" : durMin(hm)}</div><div class="nota">ciclo − paro</div></div>
+    <div class="cell" style="--c:var(--paro)">${ico('<path d="M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0"/><path d="M3 3l18 18"/>')}<div class="k">Tiempo sin registro</div><div class="v">${durSeg(sinReg)}</div><div class="nota">${a.sin >= 60 ? `sin señal ${Math.round(a.sin / 60)} min` : "PC, internet o cámara"}</div></div>`;
+}
+
+// ---------- Minuto elegido ----------
+function seleccionar(i, silencioso) {
+  if (!filas.length) { $("datos").innerHTML = ""; $("reloj").textContent = "--:--"; $("tituloMinuto").textContent = "MINUTO ELEGIDO"; return; }
+  idx = Math.max(0, Math.min(filas.length - 1, i));
+  const f = filas[idx], m = f._m;
+  $("slider").value = m; $("cursor").style.left = pct(m) + "%"; $("reloj").textContent = f.hora;
+  $("tituloMinuto").textContent = `MINUTO ELEGIDO · ${f.hora} · TURNO ${turnoDeMin(m)}`;
+  const est = f.estado_banda || "—", tagE = `<span class="tag t-${est === "CON_SACOS" ? "CON_MATERIAL" : est === "VACIO" ? "VACIO" : est === "PARO" ? "PARO" : "SIN_SENAL"}">${{ CON_SACOS: "CON SACOS", VACIO: "VACÍO", PARO: "PARO", SIN_SENAL: "SIN SEÑAL" }[est] || est}</span>`;
+  const p = f.pct_sucio_prom;
+  $("datos").innerHTML = `
+    <div class="cell" style="--c:var(--cyan)">${ico('<path d="M5 6h3M5 12h3M5 18h3M11 6h8M11 12h8M11 18h8"/>')}<div class="k">Sacos en el minuto</div><div class="fila"><div class="v">${ent(f.sacos)}<small> sacos</small></div>${f.rotos ? `<span class="tag t-ROTO">${f.rotos} ROTO</span>` : ""}</div><div class="nota">${f1((f.sacos || 0) * PESO_SACO_KG, 0)} kg</div></div>
+    <div class="cell" style="--c:var(--ok)">${ico('<path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-5"/>')}<div class="k">Toneladas por hora</div><div class="v">${f1(f.ton_hora, 1)}<small> t/h</small></div><div class="nota">${f.sacos || 0} sacos/min</div></div>
+    <div class="cell" style="--c:${p !== null && p > META_SUCIO ? "var(--bad)" : "var(--ok)"}">${ico('<path d="M12 3s6 6.5 6 11a6 6 0 11-12 0c0-4.5 6-11 6-11z"/>')}<div class="k">% sucio del minuto</div><div class="fila"><div class="v">${f1(p, 1)}<small> %</small></div>${p === null ? "" : `<span class="tag t-${p <= META_SUCIO ? "CUMPLE" : "NOCUMPLE"}">${p <= META_SUCIO ? "OK" : "ALTO"}</span>`}</div><div class="nota">máx. ${f1(f.pct_sucio_max, 1)}%</div></div>
+    <div class="cell" style="--c:var(--ok)">${ico('<rect x="3" y="9" width="18" height="6" rx="3"/><circle cx="7" cy="12" r="1.2" fill="currentColor"/><circle cx="17" cy="12" r="1.2" fill="currentColor"/>')}<div class="k">Estado de la banda</div><div class="fila">${tagE}</div><div class="nota">${f.seg_con_sacos || 0}s sacos · ${f.seg_vacio || 0}s vacío · ${f.seg_paro || 0}s paro</div></div>`;
+  [gTon, gSucio, gRitmo, gBanda].forEach(g => g && g.update("none"));
+}
+
+// ---------- Gráficas ----------
+const cursorMin = { id: "cursorMin", afterDatasetsDraw(ch) {
+  if (idx < 0 || !filas[idx]) return;
+  const { ctx, chartArea: a, scales: { x } } = ch, xp = ch.canvas.id === "gBanda" ? x.getPixelForValue(Math.floor(filas[idx]._m / 60)) : x.getPixelForValue(filas[idx]._m);
+  if (xp < a.left || xp > a.right) return;
+  ctx.save(); ctx.strokeStyle = css("--accent"); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(xp, a.top); ctx.lineTo(xp, a.bottom); ctx.stroke(); ctx.restore(); } };
+const lineaMeta = (valor, texto) => ({ id: "meta", afterDatasetsDraw(ch) {
+  const { ctx, chartArea: a, scales: { y } } = ch, ym = y.getPixelForValue(valor);
+  if (ym < a.top || ym > a.bottom) return;
+  ctx.save(); ctx.strokeStyle = css("--meta"); ctx.setLineDash([6, 5]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(a.left, ym); ctx.lineTo(a.right, ym); ctx.stroke();
+  ctx.setLineDash([]); ctx.fillStyle = css("--meta"); ctx.font = '600 11.5px "Barlow", system-ui, sans-serif'; ctx.fillText(texto(), a.left + 6, ym - 5); ctx.restore(); } });
+const ejeX = (min, max) => ({ type: "linear", min, max, offset: false, ticks: { color: css("--muted"), stepSize: (max - min) / 60 <= 4 ? 60 : (max - min) / 60 <= 10 ? 120 : (max - min) / 60 <= 16 ? 180 : 240, maxRotation: 0, callback: v => hhmm(v) }, grid: { display: false } });
+const clic = g => (e, els) => { if (els.length) { const x = g().data.datasets[els[0].datasetIndex].data[els[0].index].x; seleccionar(cercano(x)); } };
+function cercano(minuto) { let mejor = 0, dist = Infinity; filas.forEach((f, i) => { const d = Math.abs(f._m - minuto); if (d < dist) { dist = d; mejor = i; } }); return mejor; }
+const metaEn = m => META_TON_DIA * m / 1440;
+
+function serieTon() {
+  let kg = 0; const real = [{ x: 0, y: 0 }];
+  filas.forEach(f => { kg += (f.sacos || 0) * PESO_SACO_KG; real.push({ x: f._m + 1, y: Math.round(kg / 100) / 10 }); });
+  if (esHoy() && vivoDelDia()) { const m = minutoJornadaAhora() + new Date().getSeconds() / 60; real.push({ x: m, y: Math.max(real[real.length - 1].y, vivo.datos.ton_dia) }); }
+  return real;
+}
+function dibujarTon() {
+  const real = serieTon(), ultimo = real[real.length - 1];
+  const nominal = real.map(p => ({ x: p.x, y: Math.round(metaEn(p.x) * 10) / 10 }));
+  const fin = Math.max(1440, 0); nominal.push({ x: fin, y: META_TON_DIA });
+  const verde = css("--ok"), rojo = css("--meta");
+  const dif = ultimo.y - metaEn(ultimo.x);
+  const th = esHoy() && vivoDelDia() ? vivo.datos.ton_hora : null;
+  const restante = (1440 - ultimo.x) / 60, proy = th !== null ? ultimo.y + th * restante : null;
+  $("estadoTon").innerHTML = `<span class="ok grande-ton">${f1(ultimo.y, 1)} t</span><span class="${dif >= 0 ? "ok" : "mal"}">${dif >= 0 ? "▲ +" : "▼ "}${f1(dif, 1)} t vs plan</span>` +
+    (proy !== null ? `<span class="gris">proyección al cierre: ${f1(proy, 0)} t</span>` : "");
+  const datos = { datasets: [
+    { label: `Plan ${META_TON_DIA} t`, data: nominal, borderColor: rojo, backgroundColor: rojo, borderWidth: 2.2, pointRadius: 0, tension: 0, order: 1 },
+    { label: "Real acumulado", data: real, borderColor: verde, backgroundColor: verde, borderWidth: 3, pointRadius: 0, tension: 0, order: 0,
+      fill: { target: 0, above: rgba(verde, .28), below: rgba(rojo, .30) },
+      segment: { borderColor: c => c.p1.parsed.y >= metaEn(c.p1.parsed.x) ? verde : rojo } } ] };
+  const tope = Math.max(META_TON_DIA, Math.ceil(Math.max(...real.map(p => p.y)) / 100) * 100);
+  if (gTon) { gTon.data = datos; gTon.options.scales.y.max = tope; gTon.update("none"); return; }
+  gTon = new Chart($("gTon"), { type: "line", data: datos, plugins: [cursorMin],
+    options: { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "nearest", axis: "x", intersect: false },
+      onClick: clic(() => gTon),
+      scales: { y: { min: 0, max: tope, ticks: { callback: v => v + " t" }, grid: { color: css("--line") } }, x: ejeX(0, 1440) },
+      plugins: { legend: { labels: { color: css("--ink") } }, tooltip: { callbacks: { title: it => it.length ? hhmm(it[0].parsed.x) : "", label: c => `${c.dataset.label}: ${f1(c.parsed.y, 1)} t` } } } } });
+}
+
+function bloques(tam) {
+  const g = new Map();
+  filas.forEach(f => { const b = Math.floor(f._m / tam) * tam, o = g.get(b) || { s: 0, sp: 0, n: 0, r: 0 };
+    o.s += f.sacos || 0; o.sp += (f.pct_sucio_prom || 0) * (f.sacos || 0); o.r += f.rotos || 0; o.n++; g.set(b, o); });
+  return [...g.entries()].sort((a, b) => a[0] - b[0]).map(([b, o]) => ({ b, ...o }));
+}
+const tamBloque = () => Math.max(5, Math.round((rFin - rIni) / 60 / 5) * 5);
+function dibujarSucio() {
+  const tam = tamBloque(), bl = bloques(tam).filter(o => o.s > 0);
+  const barras = bl.map(o => ({ x: o.b + tam / 2, y: Math.round(o.sp / o.s * 10) / 10, n: o.s }));
+  let s = 0, sp = 0; const acum = bl.map(o => { s += o.s; sp += o.sp; return { x: o.b + tam, y: Math.round(sp / s * 10) / 10 }; });
+  const a = totalesDia();
+  $("estadoSucio").innerHTML = a.prom === null ? `<span class="gris">sin sacos todavía</span>` :
+    `<span class="${a.prom <= META_SUCIO ? "ok" : "mal"} grande-ton">${f1(a.prom, 1)}% día</span><span class="gris">meta ≤ ${META_SUCIO}% · ${a.fuera} de ${a.sacos} sacos arriba</span>`;
+  const colB = c => (c.raw?.y ?? 0) > META_SUCIO ? rgba(css("--bad"), .85) : rgba(css("--ok"), .8);
+  const datos = { datasets: [
+    { type: "line", label: "Promedio acumulado", data: acum, borderColor: css("--cyan"), backgroundColor: css("--cyan"), borderWidth: 2.4, pointRadius: 0, tension: .25, order: 0 },
+    { type: "bar", label: "% sucio por bloque", data: barras, backgroundColor: colB, borderColor: colB, barPercentage: .9, categoryPercentage: .9, order: 1 } ] };
+  const tope = Math.min(100, Math.max(META_SUCIO + 15, Math.ceil((Math.max(0, ...barras.map(b => b.y)) + 5) / 10) * 10));
+  if (gSucio) { gSucio.data = datos; gSucio.options.scales.x = ejeX(rIni, rFin); gSucio.options.scales.y.max = tope; gSucio.update("none"); return; }
+  gSucio = new Chart($("gSucio"), { type: "bar", data: datos, plugins: [cursorMin, lineaMeta(META_SUCIO, () => `meta ${META_SUCIO}%`)],
+    options: { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "nearest", axis: "x", intersect: false },
+      onClick: clic(() => gSucio),
+      scales: { y: { min: 0, max: tope, ticks: { callback: v => v + " %" }, grid: { color: css("--line") } }, x: ejeX(rIni, rFin) },
+      plugins: { legend: { labels: { color: css("--ink") } }, tooltip: { callbacks: { title: it => it.length ? hhmm(it[0].parsed.x) : "",
+        label: c => c.dataset.type === "bar" ? `${f1(c.parsed.y, 1)} % (${c.raw.n} sacos)` : `promedio: ${f1(c.parsed.y, 1)} %` } } } } });
+}
+function dibujarRitmo() {
+  const tam = tamBloque(), bl = bloques(tam);
+  const barras = bl.map(o => { const spm = o.s / Math.max(1, o.n); return { x: o.b + tam / 2, y: Math.round(spm * PESO_SACO_KG * 60 / 100) / 10, spm }; });
+  const nec = META_TON_DIA / 24;
+  const v = esHoy() && vivoDelDia() ? vivo.datos : null;
+  const prom = filas.length ? agregado(filas).sacos * PESO_SACO_KG * 60 / 1000 / Math.max(1, filas.filter(f => (f.seg_movimiento || 0) >= MIN_SEG_MOV || f.sacos).length) : null;
+  $("estadoRitmo").innerHTML = (v ? `<span class="ok grande-ton">${f1(v.ton_hora, 1)} t/h ahora</span><span class="gris">${f1(v.sacos_min, 1)} sacos/min</span>` : "") +
+    `<span class="gris">prom. trabajando: ${f1(prom, 1)} t/h</span><span class="mal">necesario ${f1(nec, 1)} t/h</span>`;
+  const colB = c => (c.raw?.y ?? 0) >= nec ? rgba(css("--peso"), .9) : rgba(css("--warn"), .85);
+  const datos = { datasets: [{ type: "bar", label: "t/h", data: barras, backgroundColor: colB, borderColor: colB, barPercentage: .9, categoryPercentage: .9 }] };
+  const tope = Math.max(nec * 1.5, Math.ceil((Math.max(0, ...barras.map(b => b.y)) + 5) / 10) * 10);
+  if (gRitmo) { gRitmo.data = datos; gRitmo.options.scales.x = ejeX(rIni, rFin); gRitmo.options.scales.y.max = tope; gRitmo.update("none"); return; }
+  gRitmo = new Chart($("gRitmo"), { type: "bar", data: datos, plugins: [cursorMin, lineaMeta(nec, () => `necesario ${f1(nec, 1)} t/h`)],
+    options: { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "nearest", axis: "x", intersect: false },
+      onClick: clic(() => gRitmo),
+      scales: { y: { min: 0, max: tope, ticks: { callback: v => v + " t/h" }, grid: { color: css("--line") } }, x: ejeX(rIni, rFin) },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { title: it => it.length ? hhmm(it[0].parsed.x) : "",
+        label: c => `${f1(c.parsed.y, 1)} t/h · ${f1(c.raw.spm, 1)} sacos/min` } } } } });
+}
+function dibujarBanda() {
+  const h = Array.from({ length: 24 }, () => ({ con: 0, vac: 0, paro: 0, sin: 0 }));
+  filas.forEach(f => { const o = h[Math.floor(f._m / 60)]; o.con += (f.seg_con_sacos || 0) / 60; o.vac += (f.seg_vacio || 0) / 60; o.paro += (f.seg_paro || 0) / 60; o.sin += (f.seg_sin_senal || 0) / 60; });
+  const labels = h.map((_, i) => hhmm(i * 60));
+  const r = v => Math.round(v * 10) / 10;
+  const a = agregado(filas), tot = a.con + a.vac + a.paro;
+  $("estadoBanda").innerHTML = tot ? `<span class="ok">con sacos ${f1(a.con / tot * 100, 0)}%</span><span class="gris">vacío ${f1(a.vac / tot * 100, 0)}%</span><span class="mal">paro ${f1(a.paro / tot * 100, 0)}%</span>` : "";
+  const datos = { labels, datasets: [
+    { label: "con sacos", data: h.map(o => r(o.con)), backgroundColor: relleno("--ok", .95), borderColor: css("--ok"), borderWidth: { top: 1.5 }, stack: "s" },
+    { label: "vacío", data: h.map(o => r(o.vac)), backgroundColor: rgba("#3C5070", .95), stack: "s" },
+    { label: "paro", data: h.map(o => r(o.paro)), backgroundColor: rgba("#8FA3BD", .9), stack: "s" },
+    { label: "sin señal", data: h.map(o => r(o.sin)), backgroundColor: "rgba(255,255,255,.08)", borderColor: css("--muted"), borderWidth: 1, stack: "s" } ] };
+  const hIni = Math.floor(rIni / 60), hFin = Math.ceil(rFin / 60) - 1;
+  if (gBanda) { gBanda.data = datos; gBanda.options.scales.x.min = hIni; gBanda.options.scales.x.max = hFin; gBanda.update("none"); return; }
+  gBanda = new Chart($("gBanda"), { type: "bar", data: datos, plugins: [cursorMin],
+    options: { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false },
+      onClick: (e, els) => { if (els.length) seleccionar(cercano(els[0].index * 60 + 30)); },
+      scales: { y: { stacked: true, min: 0, max: 60, ticks: { stepSize: 15, callback: v => v + " min" }, grid: { color: css("--line") } },
+                x: { stacked: true, min: hIni, max: hFin, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 12 }, grid: { display: false } } },
+      plugins: { legend: { labels: { color: css("--ink") } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${f1(c.parsed.y, 1)} min` } } } } });
+}
+function dibujarTurnos() {
+  const hoy = esHoy(), mAhora = minutoJornadaAhora(), tAct = hoy ? turnoDeMin(mAhora) : null;
+  const fila = (nom, sub, a, metaT, actual, clase) => {
+    const avance = Math.min(100, a.ton / metaT * 100);
+    return `<div class="turno ${clase || ""} ${actual ? "actual" : ""}">
+      <div class="nom">${nom}<small>${sub}</small>${actual ? "<em>EN CURSO</em>" : ""}</div>
+      <div class="kv"><div class="k">Sacos</div><div class="v">${ent(a.sacos)}</div></div>
+      <div class="kv"><div class="k">Toneladas</div><div class="v">${f1(a.ton, 1)}<small> / ${f1(metaT, 0)} t</small></div></div>
+      <div class="kv"><div class="k">% sucio prom.</div><div class="v ${a.prom === null ? "" : a.prom <= META_SUCIO ? "ok" : "mal"}">${f1(a.prom, 1)}<small> %</small></div></div>
+      <div class="kv"><div class="k">Rotos · arriba meta</div><div class="v">${a.rotos}<small> · ${a.fuera}</small></div></div>
+      <div class="barra"><i class="${avance < (actual ? 0 : 100) && !actual ? "bajo" : ""}" style="width:${avance}%"></i></div></div>`; };
+  let html = TURNOS.map(T => fila(`TURNO ${T.t}`, T.h, totalesTurno(T.t), META_TON_DIA * (T.fin - T.ini) / 1440, T.t === tAct)).join("");
+  html += fila("DÍA", "07:00 – 07:00", totalesDia(), META_TON_DIA, false, "dia");
+  $("turnos").innerHTML = html;
+  $("estadoTurnos").innerHTML = tAct ? `<span class="ok">turno ${tAct} en curso</span>` : `<span class="gris">día ${$("fecha").value}</span>`;
+}
+
+// ---------- En vivo ----------
+let ultimoN = 0;
+function pintarVivo() {
+  const fresco = vivoFresco(), d = vivo?.datos;
+  $("live").classList.toggle("on", esHoy());
+  $("live").classList.toggle("off", !fresco);
+  $("liveTxt").textContent = fresco ? "En vivo" : "Fuera de línea";
+  $("envivoMarca").textContent = fresco ? "EN VIVO" : "FUERA DE LÍNEA";
+  $("envivoMarca").style.color = fresco ? "" : "var(--bad)";
+  const al = $("alerta");
+  if (!d) { al.textContent = "Esperando datos del programa…"; al.classList.remove("fuera"); }
+  else if (!fresco) { al.textContent = `FUERA DE LÍNEA · último dato ${d.ts} (programa, PC o internet)`; al.classList.add("fuera"); }
+  else {
+    al.classList.remove("fuera");
+    const est = { CON_SACOS: "Banda con sacos", VACIO: `Banda en vacío ${d.racha_vacio} s`, PARO: `PARO · ${Math.floor(d.racha_paro / 60)} min ${d.racha_paro % 60} s`, SIN_SENAL: "Cámara sin señal" }[d.estado] || d.estado;
+    const u = d.ultimo ? ` · último: saco ${d.ultimo.n} ${d.ultimo.tipo === "ROTO" ? "ROTO" : f1(d.ultimo.pct, 1) + "% sucio"}` : "";
+    al.textContent = `${est}${u}`;
+  }
+  if (vivo?.img) { const im = new Image(); im.onload = () => { $("imgVivo").src = im.src; }; im.src = vivo.img; }
+  $("imgHora").textContent = d ? `Imagen de las ${d.ts.slice(11)} · día ${d.dia} · turno ${d.turno}` + (fresco ? "" : " (vieja)") : "Esperando imagen…";
+  $("imgHora").classList.toggle("viejo", !fresco);
+  // KPIs y chips
+  const k = (t, v, u, c) => `<div class="kpi"><div class="k">${t}</div><div class="v" style="color:${c || "var(--ink)"}">${v}<small> ${u}</small></div></div>`;
+  $("kpis").innerHTML = d && fresco ? k("T/H AHORA", f1(d.ton_hora, 1), "t/h", "var(--ok)") + k("SACOS/MIN", f1(d.sacos_min, 1), "") +
+    (d.estado === "PARO" ? k("PARO", Math.floor(d.racha_paro / 60) + ":" + String(d.racha_paro % 60).padStart(2, "0"), "min", "var(--bad)") : k("VACÍO SEGUIDO", d.racha_vacio, "s", d.racha_vacio > 30 ? "var(--warn)" : "var(--ink)"))
+    : k("T/H AHORA", "—", "") + k("SACOS/MIN", "—", "") + k("ESTADO", "—", "");
+  const lista = (d?.ultimos || []).slice().reverse();
+  $("chips").innerHTML = lista.map(s => `<span class="chip ${s.tipo === "ROTO" ? "roto" : s.pct > META_SUCIO ? "mal" : "ok"} ${s.n > ultimoN && ultimoN ? "nuevo" : ""}">#${s.n} ${s.tipo === "ROTO" ? "ROTO" : f1(s.pct, 1) + "%"}<small>${s.hora.slice(0, 5)}</small></span>`).join("")
+    || `<span class="sub">Aquí aparecen los sacos conforme pasan.</span>`;
+  $("estadoUltimos").innerHTML = d && d.en_vista?.length ? `<span class="ok">en pantalla: ${d.en_vista.map(e => `#${e.n} ${f1(e.pct, 1)}%`).join(" · ")}</span>` : "";
+  if (lista.length) ultimoN = Math.max(ultimoN, lista[0].n);
+}
+let leyendoVivo = false;
+async function cicloVivo() {
+  if (leyendoVivo) return;                       // si Google tarda más de 1 s, no se enciman lecturas
+  leyendoVivo = true;
+  try { vivo = await leerVivo(); } catch (e) { /* sin conexión: se queda lo último */ }
+  leyendoVivo = false;
+  if (!tableroActivo()) return;
+  pintarVivo();
+  if (esHoy()) { dibujarResumen(); dibujarTurnos(); dibujarTon(); dibujarRitmo(); dibujarSucio(); }
+}
+
+// ---------- Excel ----------
+function cargarScript(src) { return new Promise((ok, mal) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => mal(new Error("no se pudo cargar el generador de Excel")); document.head.appendChild(s); }); }
+async function descargarExcel() {
+  let d1 = $("desde").value, d2 = $("hasta").value; if (!d1 || !d2) return; if (d1 > d2) [d1, d2] = [d2, d1];
+  const est = $("estadoDescarga"); est.textContent = "Preparando archivo…";
+  try {
+    if (!window.XLSX) await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
+    const dias = []; for (let d = d1; d <= d2; d = sumarDias(d, 1)) dias.push(d);
+    const porDia = {};
+    if (DEMO) dias.forEach(d => porDia[d] = demoDia(d));
+    else {
+      const meses = [...new Set(dias.map(d => d.slice(0, 7)))];
+      for (const m of meses) {
+        let r = []; try { r = await consultar("SacoSucioTB06_" + m, `select * where A >= '${d1}' and A <= '${d2}'`); } catch (e) { if (!e.sinHoja) throw e; }
+        dias.filter(d => d.startsWith(m)).forEach(d => porDia[d] = normalizar(r.slice(), d));
+      }
+    }
+    const datos = [], resumen = [];
+    dias.forEach(d => { const l = porDia[d] || []; if (!l.length) return;
+      l.forEach(f => datos.push({ "Día de producción (07:00-07:00)": d, "Fecha": f.fecha, "Hora": f.hora, "Turno": turnoDeMin(f._m), "Sacos": f.sacos, "Sacos rotos": f.rotos,
+        "Kg": (f.sacos || 0) * PESO_SACO_KG, "t/h": f.ton_hora, "% sucio prom.": f.pct_sucio_prom, "% sucio máx.": f.pct_sucio_max, [`Sacos arriba de ${META_SUCIO}%`]: f.sacos_fuera_meta,
+        "Sacos acumulados del día": f.sacos_dia, "Toneladas acumuladas": f.ton_dia, "% sucio acumulado del día": f.pct_sucio_dia,
+        "Seg. con sacos": f.seg_con_sacos, "Seg. vacío": f.seg_vacio, "Seg. paro": f.seg_paro, "Seg. sin señal": f.seg_sin_senal, "Seg. en movimiento": f.seg_movimiento, "Estado de la banda": f.estado_banda }));
+      const a = agregado(l), c = cicloDia(l), o = { "Día de producción": d, "Sacos": a.sacos, "Toneladas": +a.ton.toFixed(2), [`Meta (${META_TON_DIA} t) %`]: +(a.ton / META_TON_DIA * 100).toFixed(1),
+        "% sucio prom.": a.prom === null ? null : +a.prom.toFixed(2), "Sacos rotos": a.rotos, [`Sacos arriba de ${META_SUCIO}%`]: a.fuera };
+      TURNOS.forEach(T => { const t = agregado(l.filter(f => f._m >= T.ini && f._m < T.fin)); o[`T${T.t} sacos`] = t.sacos; o[`T${T.t} t`] = +t.ton.toFixed(2); o[`T${T.t} % sucio`] = t.prom === null ? null : +t.prom.toFixed(2); });
+      Object.assign(o, { "Arranque": c.arr === null ? "" : hhmm(c.arr), "Paro": c.fin === null ? "" : hhmm(c.fin), "Ciclo productivo (h)": c.arr === null ? null : +((c.fin - c.arr) / 60).toFixed(2),
+        "Paro en ciclo (min)": +c.paroC.toFixed(1), "H.M. (h)": c.arr === null ? null : +((c.fin - c.arr - c.paroC) / 60).toFixed(2), "Vacío (min)": +(a.vac / 60).toFixed(1), "Con sacos (min)": +(a.con / 60).toFixed(1) });
+      resumen.push(o); });
+    if (!datos.length) { est.textContent = "No hay datos en esas fechas."; return; }
+    const libro = XLSX.utils.book_new();
+    const h1 = XLSX.utils.json_to_sheet(datos); h1["!cols"] = Object.keys(datos[0]).map(k => ({ wch: Math.max(9, Math.min(26, k.length + 2)) })); h1["!autofilter"] = { ref: h1["!ref"] };
+    XLSX.utils.book_append_sheet(libro, h1, "Datos por minuto");
+    const h2 = XLSX.utils.json_to_sheet(resumen); h2["!cols"] = Object.keys(resumen[0]).map(k => ({ wch: Math.max(10, k.length + 2) }));
+    XLSX.utils.book_append_sheet(libro, h2, "Resumen por día");
+    const h3 = XLSX.utils.aoa_to_sheet([["Porcentaje de saco sucio TB06"], ["Periodo", d1 + " a " + d2], ["Generado", new Date().toLocaleString("es-MX")],
+      ["Día de producción", "07:00 a 06:59 del día siguiente"], ["Turnos", "T1 07:00-15:00 · T2 15:00-22:30 · T3 22:30-07:00"], ["Peso por saco", PESO_SACO_KG + " kg (los rotos no cuentan)"],
+      [], ["Diseño y desarrollo", "Ing. René Pascual Fuentes"], ["", "Ingeniero Industrial · Ingeniero de Procesos"]]);
+    h3["!cols"] = [{ wch: 22 }, { wch: 52 }]; XLSX.utils.book_append_sheet(libro, h3, "Acerca de");
+    XLSX.writeFile(libro, `SacoSucioTB06_${d1}_a_${d2}.xlsx`);
+    est.textContent = `Listo: ${datos.length} minutos.`;
+  } catch (e) { est.textContent = "No se pudo generar: " + e.message; }
+}
+
+// ---------- Controles ----------
+function moverDia(n) { const d = sumarDias($("fecha").value, n); if (d > jornadaHoy()) return; $("fecha").value = d; idx = -1; cargar(false); }
+$("fecha").value = $("fecha").max = jornadaHoy();
+$("desde").max = $("hasta").max = jornadaHoy();
+$("fecha").onchange = () => { idx = -1; cargar(false); };
+$("diaAnt").onclick = () => moverDia(-1);
+$("diaSig").onclick = () => moverDia(1);
+$("hoy").onclick = () => { $("fecha").value = jornadaHoy(); idx = -1; cargar(false); };
+$("minAnt").onclick = () => seleccionar(idx - 1);
+$("minSig").onclick = () => seleccionar(idx + 1);
+$("ultimo").onclick = () => seleccionar(filas.length - 1);
+$("descargar").onclick = descargarExcel;
+$("zoomBtn").onclick = () => { zoom = !zoom; calcularRango(); dibujarTodo(); };
+$("slider").addEventListener("input", e => { if (filas.length) seleccionar(cercano(+e.target.value)); });
+$("slider").addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft" || e.key === "ArrowDown") { e.preventDefault(); seleccionar(idx - 1); }
+  if (e.key === "ArrowRight" || e.key === "ArrowUp") { e.preventDefault(); seleccionar(idx + 1); } });
+addEventListener("resize", () => dibujarTira());
+document.querySelectorAll(".metaTxt").forEach(e => e.textContent = META_SUCIO);
+document.querySelectorAll(".pesoTxt").forEach(e => e.textContent = PESO_SACO_KG);
+$("metaTonTxt").textContent = META_TON_DIA;
+
+// ================= REGIÓN, PLANTAS Y PROYECTOS (igual que Granulometría) =================
+const REGION = "Centro Oriente";
+const PLANTAS = [ { id: "progreso", nombre: "Progreso" }, { id: "apasco", nombre: "Apasco" }, { id: "acajete", nombre: "Acajete" } ];
+const SIS_GRANULO = "Sistema de monitoreo de granulometría en línea";
+const PROYECTOS = {
+  progreso: [
+    { area: "Trituración", sistema: SIS_GRANULO, titulo: "Granulometría TB06 Roca", estado: "operacion", icono: "i-roca", url: URL_GRANULOMETRIA },
+    { area: "Trituración", sistema: SIS_GRANULO, titulo: "Granulometría TB07 Roca", estado: "habilitado", icono: "i-roca" },
+    { area: "Calcinación", sistema: SIS_GRANULO, titulo: "Granulometría AC055.3 Roca", estado: "habilitado", icono: "i-roca" },
+    { area: "Envase", sistema: "Sistema de monitoreo de saco sucio en línea", titulo: "Porcentaje de saco sucio TB06", estado: "operacion", icono: "i-saco", aqui: true },
+  ],
+  apasco: [], acajete: [],
+};
+let plantaSel = "progreso", proySel = 3;
+const proyActual = () => (PROYECTOS[plantaSel] || [])[proySel] || null;
+function tableroActivo() { const p = proyActual(); return !!p && !!p.aqui; }
+const plantaNombre = () => PLANTAS.find(p => p.id === plantaSel).nombre;
+function cerrarMenus() { ["Planta", "Proyecto"].forEach(n => { $("menu" + n).hidden = true; $("btn" + n).setAttribute("aria-expanded", "false"); }); }
+function alternarMenu(n) {
+  const abierto = !$("menu" + n).hidden; cerrarMenus(); if (abierto) return;
+  (n === "Planta" ? llenarMenuPlantas : llenarMenuProyectos)();
+  $("menu" + n).hidden = false; $("btn" + n).setAttribute("aria-expanded", "true");
+  const sel = $("menu" + n).querySelector('[aria-selected="true"]') || $("menu" + n).querySelector("button"); if (sel) sel.focus();
+}
+function llenarMenuPlantas() {
+  $("menuPlanta").innerHTML = `<li class="cab" role="presentation">Región ${REGION} · Plantas</li>` + PLANTAS.map((p, i) => {
+    const n = (PROYECTOS[p.id] || []).length;
+    const est = n ? `<span class="est est-operacion">${n} PROYECTOS</span>` : `<span class="est est-proximo">PRÓXIMAMENTE</span>`;
+    return `<li role="presentation"><button role="option" data-planta="${p.id}" aria-selected="${p.id === plantaSel}"><span class="num">${i + 1}</span><span><span class="t1">Región ${REGION}</span><span class="t2">Planta ${p.nombre}</span></span>${est}</button></li>`;
+  }).join("");
+}
+function llenarMenuProyectos() {
+  const lista = PROYECTOS[plantaSel] || [];
+  $("menuProyecto").innerHTML = `<li class="cab" role="presentation">Planta ${plantaNombre()} · Proyectos</li>` + (lista.length ? lista.map((p, i) =>
+    `<li role="presentation"><button role="option" data-proy="${i}" aria-selected="${i === proySel}"><span class="num">${i + 1}</span><span><span class="t1">${p.area} · ${p.sistema}</span><span class="t2">${p.titulo}</span></span>
+      <span class="est est-${p.estado}">${p.estado === "operacion" ? "EN OPERACIÓN" : p.estado === "habilitado" ? "HABILITADO" : "INHABILITADO"}</span></button></li>`).join("")
+    : `<li class="vacio-menu" role="presentation">Sin proyectos registrados en esta planta</li>`);
+}
+function aplicarSeleccion() {
+  const p = proyActual(), activo = tableroActivo();
+  $("nomPlanta").textContent = plantaNombre();
+  $("sistemaTxt").textContent = p ? `${p.area} · ${p.sistema}` : `Planta ${plantaNombre()}`;
+  $("titulo").textContent = p ? p.titulo : "Sin proyectos registrados";
+  $("icoProyecto").setAttribute("href", "#" + (p ? p.icono : "i-planta"));
+  document.title = (p ? p.titulo : "Planta " + plantaNombre()) + " · Ing. René Pascual Fuentes";
+  document.querySelector(".wrap").classList.toggle("modo-aviso", !activo);
+  $("aviso").classList.toggle("hidden", activo);
+  $("demoBanda").classList.toggle("hidden", !(DEMO && activo));
+  if (activo) { escalar(); idx = -1; cargar(false); cicloVivo(); clearInterval(timerVivo); timerVivo = setInterval(cicloVivo, VIVO_SEG * 1000); return; }
+  clearInterval(timerDatos); clearInterval(timerVivo); $("live").classList.remove("on");
+  const habil = p && p.estado === "habilitado";
+  $("aviso").classList.toggle("ok", !!habil);
+  $("avisoRuta").innerHTML = `Región <b>${REGION}</b> · Planta <b>${plantaNombre()}</b>` + (p ? ` · <b>${p.area}</b>` : "");
+  $("avisoIco").setAttribute("href", habil ? "#i-engrane" : "#i-espera");
+  const est = $("avisoEstado");
+  if (!p) { est.className = "est est-proximo"; est.textContent = "SIN PROYECTOS ASIGNADOS"; $("avisoTitulo").textContent = "PRÓXIMAMENTE";
+    $("avisoProy").innerHTML = `<small>Región ${REGION}</small>Planta ${plantaNombre()}`;
+    $("avisoSub").textContent = "Los sistemas de monitoreo en línea para esta planta se encuentran en etapa de planeación. La información se mostrará en este tablero en cuanto los proyectos sean habilitados."; }
+  else { est.className = "est est-habilitado"; est.textContent = "EN IMPLEMENTACIÓN"; $("avisoTitulo").textContent = "PROYECTO HABILITADO";
+    $("avisoProy").innerHTML = `<small>${p.area} · ${p.sistema}</small>${p.titulo}`;
+    $("avisoSub").textContent = "Este proyecto se encuentra en desarrollo activo. El tablero de monitoreo en línea se publicará al concluir su puesta en marcha."; }
+  escalar();
+}
+$("btnPlanta").onclick = e => { e.stopPropagation(); alternarMenu("Planta"); };
+$("btnProyecto").onclick = e => { e.stopPropagation(); alternarMenu("Proyecto"); };
+$("menuPlanta").addEventListener("click", e => { const b = e.target.closest("button[data-planta]"); if (!b) return; e.stopPropagation(); cerrarMenus();
+  if (b.dataset.planta === plantaSel) return; plantaSel = b.dataset.planta; proySel = 0; aplicarSeleccion(); });
+$("menuProyecto").addEventListener("click", e => { const b = e.target.closest("button[data-proy]"); if (!b) return; e.stopPropagation(); cerrarMenus();
+  const p = (PROYECTOS[plantaSel] || [])[+b.dataset.proy];
+  if (p && p.url) { location.href = p.url; return; }                 // Granulometría: abre su página
+  if (+b.dataset.proy === proySel) return; proySel = +b.dataset.proy; aplicarSeleccion(); });
+document.addEventListener("click", e => { if (!e.target.closest(".sel-wrap")) cerrarMenus(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { const ab = ["Planta", "Proyecto"].find(n => !$("menu" + n).hidden); cerrarMenus(); if (ab) $("btn" + ab).focus(); }
+  const m = e.target.closest?.(".menu"); if (!m || !["ArrowDown", "ArrowUp"].includes(e.key)) return;
+  e.preventDefault(); const bs = [...m.querySelectorAll("button")], i = bs.indexOf(e.target); bs[(i + (e.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length]?.focus(); });
+
+// ================= MODO DEMOSTRACIÓN (sin hoja de Google todavía) =================
+function aleat(semilla) { let s = semilla >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const demoCache = {};
+function demoDia(fecha) {
+  if (demoCache[fecha] && fecha !== jornadaHoy()) return demoCache[fecha];
+  const r = aleat(+fecha.replace(/-/g, "")), hasta = fecha === jornadaHoy() ? minutoJornadaAhora() : 1440, lista = [];
+  let sd = 0, rd = 0, sp = 0;
+  for (let m = 0; m < hasta; m++) {
+    if (m < 22 || (m > 1415)) continue;                                  // arranca 07:22, para 06:35
+    const paro = (m >= 300 && m < 318) || (m >= 690 && m < 712), vacio = (m >= 470 && m < 492) || r() < .04;
+    const base = 20 + 6 * Math.sin(m / 70) + r() * 6;
+    const sacos = paro || vacio ? 0 : Math.round(base), rotos = !paro && !vacio && r() < .05 ? 1 : 0;
+    const p = sacos ? Math.max(1, 14 + 10 * Math.sin(m / 45) + (r() - .4) * 12) : null;
+    sd += sacos; rd += rotos; sp += (p || 0) * sacos;
+    const h = hhmm(m);
+    lista.push({ dia_produccion: fecha, fecha: m >= 1020 ? sumarDias(fecha, 1) : fecha, hora: h, turno: turnoDeMin(m), sacos, rotos, kg: sacos * PESO_SACO_KG,
+      ton_hora: sacos * PESO_SACO_KG * 60 / 1000, pct_sucio_prom: p === null ? "" : +p.toFixed(2), pct_sucio_max: p === null ? "" : +(p * 1.6).toFixed(2),
+      sacos_fuera_meta: p !== null && p > 22 ? Math.round(sacos * (p - 22) / 20) : 0, sacos_dia: sd, rotos_dia: rd, ton_dia: sd * PESO_SACO_KG / 1000, pct_sucio_dia: sd ? sp / sd : "",
+      seg_con_sacos: sacos ? 54 : 0, seg_vacio: vacio ? 60 : sacos ? 6 : 0, seg_paro: paro ? 60 : 0, seg_sin_senal: 0, seg_movimiento: paro ? 0 : 60,
+      estado_banda: paro ? "PARO" : sacos ? "CON_SACOS" : "VACIO" });
+  }
+  return (demoCache[fecha] = normalizar(lista, fecha));
+}
+let demoEstado = null;
+function demoVivo() {
+  const fecha = jornadaHoy(), base = demoDia(fecha), a = agregado(base), r = Math.random;
+  if (!demoEstado) demoEstado = { n: a.sacos + a.rotos, extra: 0, ultimos: [], x: 0 };
+  const e = demoEstado, nuevos = 1 + Math.floor(r() * 2);
+  for (let i = 0; i < nuevos; i++) { e.n++; e.extra++; const roto = r() < .04, p = Math.max(1, 15 + (r() - .45) * 26);
+    e.ultimos.push({ n: e.n, tipo: roto ? "ROTO" : "SACO", pct: +p.toFixed(1), hora: new Date().toTimeString().slice(0, 8) }); }
+  e.ultimos = e.ultimos.slice(-24); e.x = (e.x + 0.23) % 1.3;
+  const turnos = {}; TURNOS.forEach(T => { const t = agregado(base.filter(f => f._m >= T.ini && f._m < T.fin)); turnos[T.t] = { sacos: t.sacos, rotos: t.rotos, ton: t.ton, prom: t.prom, fuera_meta: t.fuera }; });
+  const tAct = turnoDeMin(minutoJornadaAhora()); turnos[tAct].sacos += e.extra; turnos[tAct].ton = turnos[tAct].sacos * PESO_SACO_KG / 1000;
+  const ult = e.ultimos[e.ultimos.length - 1];
+  const d = { ts: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 19).replace("T", " "), dia: fecha, turno: tAct, estado: "CON_SACOS",
+    sacos_dia: a.sacos + e.extra, rotos_dia: a.rotos, ton_dia: (a.sacos + e.extra) * PESO_SACO_KG / 1000, prom_dia: a.prom, fuera_meta_dia: a.fuera,
+    sacos_min: 22 + r() * 6, ton_hora: 0, racha_vacio: 0, racha_paro: 0, minuto: { sacos: 0, rotos: 0, seg_con_sacos: 0, seg_vacio: 0, seg_paro: 0, seg_sin_senal: 0 },
+    turnos, ultimo: ult, en_vista: [{ n: e.n + 1, pct: +(12 + r() * 8).toFixed(1) }], ultimos: e.ultimos };
+  d.ton_hora = d.sacos_min * PESO_SACO_KG * 60 / 1000;
+  return { actualizado: d.ts, datos: d, img: demoImagen(d, e.x) };
+}
+function demoImagen(d, x) {
+  const c = document.createElement("canvas"); c.width = 1200; c.height = 369; const g = c.getContext("2d");
+  const W = 600, H = 338; g.fillStyle = "#1c1f24"; g.fillRect(0, 0, 1200, 369);
+  for (let p = 0; p < 2; p++) {
+    const ox = p * W;
+    g.fillStyle = p ? "#000" : "#3a3f47"; g.fillRect(ox, 0, W, H);
+    if (!p) for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(200,210,220,${Math.random() * .12})`; g.fillRect(ox + Math.random() * W, 16 + Math.random() * H, 40 + Math.random() * 120, 2); }
+    const sx = ox + (x * W) - 120, sy = 140;
+    g.save(); g.beginPath(); g.rect(ox, 0, W, H); g.clip();
+    g.fillStyle = p ? "#050505" : "#d8c9a8"; g.fillRect(sx, sy, 250, 150);
+    if (!p) { g.fillStyle = "#8b1d2c"; g.beginPath(); g.moveTo(sx + 20, sy + 120); g.lineTo(sx + 70, sy + 40); g.lineTo(sx + 120, sy + 120); g.fill(); }
+    for (let i = 0; i < 40; i++) { g.fillStyle = p ? "#fff" : "rgba(255,255,255,.9)"; const rx = sx + 15 + Math.random() * 220, ry = sy + 10 + Math.random() * 130; g.fillRect(rx, ry, 3 + Math.random() * 6, 2 + Math.random() * 4);
+      if (p) { g.strokeStyle = "#f00"; g.strokeRect(rx - 1, ry - 1, 8, 6); } }
+    g.strokeStyle = "#ff8c00"; g.lineWidth = 3; g.strokeRect(sx - 4, sy - 4, 258, 158); g.restore();
+    
+  }
+  const insig = (cx, col, l1, l2) => { g.fillStyle = col; g.fillRect(cx - 120, 8, 240, 78); g.strokeStyle = "#fff"; g.lineWidth = 2; g.strokeRect(cx - 120, 8, 240, 78);
+    g.fillStyle = "#fff"; g.textAlign = "center"; g.font = "bold 17px sans-serif"; g.fillText(l1, cx, 32); g.font = "bold 34px sans-serif"; g.fillText(l2, cx, 74); g.textAlign = "left"; };
+  insig(300, "rgba(40,170,80,.88)", `PROMEDIO SUCIO ${d.dia}`, `${f1(d.prom_dia, 1)}%`);
+  const u = d.ultimo; insig(900, u.tipo === "ROTO" ? "rgba(140,40,150,.9)" : u.pct > META_SUCIO ? "rgba(210,40,60,.9)" : "rgba(40,170,80,.88)", `SACO ${u.n}${u.tipo === "ROTO" ? " ROTO" : ""}`, `${f1(u.pct, 1)}% SUCIO`);
+  g.fillStyle = "#fff"; g.font = "bold 18px sans-serif"; g.fillText(`SACOS: ${d.sacos_dia + d.rotos_dia}`, 8, 362);
+  return c.toDataURL("image/jpeg", .8);
+}
+
+aplicarSeleccion();
+</script>
+</body>
+</html>
