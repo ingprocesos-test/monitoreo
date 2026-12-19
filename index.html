@@ -532,6 +532,45 @@ dialog#dlgRPF::backdrop{background:rgba(2,6,14,.7);backdrop-filter:blur(2px)}
 #formRPF{display:grid;gap:8px}
 #formRPF h2{font:700 1.1rem/1.2 "Barlow Condensed","Arial Narrow",sans-serif;margin:0;color:var(--accent)}
 #formRPF input{font:inherit;font-size:1rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface2);color:var(--ink);letter-spacing:.2em}
+
+/* ================= v8: igual que Saco sucio TB05 ================= */
+#sonido{white-space:nowrap}
+#sonido[aria-pressed="true"]{border-color:var(--ok);color:var(--ok)}
+/* resumen: letras grandes, ícono junto al título */
+html.escala .dos .cell{height:74px;padding:5px 8px 4px}
+html.escala #resumen .cell .ico,html.escala #datos .cell .ico{display:none}
+html.escala .dos .cell .k{font-size:.68rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.cell .k .ki{width:16px;height:16px;vertical-align:-3.5px;margin-right:4px;color:var(--c);filter:drop-shadow(0 0 3px color-mix(in srgb,var(--c) 70%,transparent))}
+.dest .k .ki{color:#fff}
+.cell .v .txt{font-size:.85em}
+html.escala .dos .cell .v{font-size:1.36rem;white-space:nowrap;overflow:hidden}
+html.escala .dos .cell .v small{font-size:.75rem}
+html.escala .dos .cell .nota{font-size:.64rem}
+html.escala #resumen{grid-template-columns:minmax(0,1.3fr) repeat(9,minmax(0,1fr))}
+html.escala .dos{grid-template-columns:minmax(0,9fr) minmax(0,4.2fr)}
+html.escala #datos{grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr))}
+/* estado de la banda: tarjeta grande que parpadea en PARO */
+.estado-card{--c:var(--none);height:74px;border-radius:9px;padding:5px 10px;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;
+  border:2px solid var(--c);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 32%,var(--surface)),color-mix(in srgb,var(--c) 10%,var(--surface)));
+  box-shadow:0 0 16px color-mix(in srgb,var(--c) 40%,transparent)}
+.estado-card .k{font-size:.62rem;letter-spacing:.08em;color:#DCE8F5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.estado-card .grande{font:700 1.6rem/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.05em;color:#fff;white-space:nowrap}
+.estado-card .nota{font-size:.66rem;color:#DCE8F5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.estado-card.CON_MATERIAL{--c:var(--ok)} .estado-card.VACIO{--c:#5B7394} .estado-card.SIN_SENAL{--c:var(--muted)}
+.estado-card.PARO{--c:var(--bad);animation:parpadeo 1s steps(2,jump-none) infinite}
+@keyframes parpadeo{0%{background:rgba(255,77,97,.75)}100%{background:rgba(120,10,25,.6)}}
+.alerta-paro{position:fixed;inset:0;pointer-events:none;z-index:90;animation:borde 1s ease-in-out infinite}
+.alerta-paro .cartel{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font:700 1.25rem/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;
+  color:#fff;background:var(--bad);padding:8px 22px;border-radius:30px;box-shadow:0 0 30px rgba(255,77,97,.9);white-space:nowrap}
+@keyframes borde{0%,100%{box-shadow:inset 0 0 0 4px rgba(255,77,97,.9),inset 0 0 70px rgba(255,77,97,.45)}50%{box-shadow:inset 0 0 0 4px rgba(255,77,97,.25),inset 0 0 20px rgba(255,77,97,.1)}}
+.tag.t-FALSA{background:#5B7394;color:#fff}
+/* video y 6 cuadrantes con las medidas de Saco sucio */
+html.escala #tablero{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+html.escala .fila3 .panel h2{font-size:.95rem}
+html.escala .fila3 .estado-cumpl{font-size:.86rem}
+html.escala .fila3 .panel>p{font-size:.6rem}
+@media (max-width:760px){ .estado-card{height:auto;min-height:74px} }
+@media (prefers-reduced-motion:reduce){ .estado-card.PARO,.alerta-paro{animation:none!important} }
 </style>
 </head>
 <body>
@@ -551,6 +590,17 @@ dialog#dlgRPF::backdrop{background:rgba(2,6,14,.7);backdrop-filter:blur(2px)}
   <symbol id="i-espera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/><path d="M9.5 18.5h5" stroke-width="2"/></symbol>
   <symbol id="i-engrane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="7"/></symbol>
   <symbol id="i-planta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 21V11l5 3V11l5 3V6h3v-3h3v18z"/><path d="M7 17h2M12 17h2"/></symbol>
+  <symbol id="i-veloc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17a8.5 8.5 0 1117 0"/><path d="M12 17l4.5-5.5"/><circle cx="12" cy="17" r="1.4" fill="currentColor"/><path d="M6 13.5l1 .6M12 7.5v1.2M18 13.5l-1 .6"/></symbol>
+  <symbol id="i-camion" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16V7h11v9M13 10h4.5l3.5 3.5V16h-8"/><circle cx="6.5" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M4.5 9.5h6M4.5 12h4"/></symbol>
+  <symbol id="i-arranque" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></symbol>
+  <symbol id="i-paro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><rect x="9" y="9" width="6" height="6" fill="currentColor"/></symbol>
+  <symbol id="i-cronometro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M10 2.5h4M12 2.5v3.5M18 7l1.5-1.5"/><path d="M10.3 11v5M13.7 11v5"/></symbol>
+  <symbol id="i-vacio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="13" width="20" height="5" rx="2.5"/><circle cx="5" cy="15.5" r="1" fill="currentColor"/><circle cx="19" cy="15.5" r="1" fill="currentColor"/><path d="M6 9h4M14 9h4" stroke-dasharray="2 2"/><path d="M19 6l2 2-2 2"/></symbol>
+  <symbol id="i-consacos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="15" width="20" height="5" rx="2.5"/><circle cx="5" cy="17.5" r="1" fill="currentColor"/><circle cx="19" cy="17.5" r="1" fill="currentColor"/><rect x="4" y="8" width="7" height="6" rx="1.5"/><rect x="13" y="8" width="7" height="6" rx="1.5"/><path d="M6 10.5h3M15 10.5h3"/></symbol>
+  <symbol id="i-ciclo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 01-13.7 5.6M4 12a8 8 0 0113.7-5.6"/><path d="M18 3v4h-4M6 21v-4h4"/><path d="M12 8v4l2.5 1.5"/></symbol>
+  <symbol id="i-maquina" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="9" width="12" height="10" rx="1.5"/><circle cx="8.5" cy="14" r="2.5"/><path d="M14.5 12h3l3 3v4h-6"/><path d="M5 9V6h6v3M2.5 21h18"/></symbol>
+  <symbol id="i-wifioff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M2 8.8a15 15 0 0120 0M5 12.3a10 10 0 0114 0M8.5 15.8a5 5 0 017 0"/><circle cx="12" cy="19" r="1.1" fill="currentColor"/><path d="M3 3l18 18"/></symbol>
+  <symbol id="i-banda" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="9" width="19" height="6" rx="3"/><circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/><path d="M9 6h6M10 4h4"/></symbol>
   <symbol id="i-lista" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
 </svg>
 <div class="wrap">
@@ -630,6 +680,7 @@ dialog#dlgRPF::backdrop{background:rgba(2,6,14,.7);backdrop-filter:blur(2px)}
         <button id="hoy">Hoy</button>
         <span class="sub">Día de producción 07:00 a 07:00</span>
       </div>
+      <button id="sonido" aria-pressed="true" title="Pitido cuando la banda se detiene">🔔 Pitido</button>
       <span class="live" id="live"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8 8a6 6 0 000 8M16 8a6 6 0 010 8M5 5a10 10 0 000 14M19 5a10 10 0 010 14"/></svg>En vivo</span>
     </div>
     <div class="track">
@@ -781,6 +832,8 @@ dialog#dlgRPF::backdrop{background:rgba(2,6,14,.7);backdrop-filter:blur(2px)}
     </form>
   </dialog>
 
+  <div class="alerta-paro hidden" id="alertaParo" aria-live="assertive"><div class="cartel">⚠ BANDA EN PARO <span id="paroTxt"></span></div></div>
+
   <footer>© 2026 <b>Ing. René Pascual Fuentes</b> · Ingeniero Industrial · Ingeniero de Procesos</footer>
 </div>
 
@@ -868,6 +921,7 @@ const hayRocas = f => MALLAS.some(m => (num(f["peso_est_" + m[0]]) || 0) > 0 || 
 // Datos nuevos (traen seg_con_material): hubo material si se contaron rocas y la banda corrió con rocas
 // al menos un segundo; la calidad y las toneladas ya vienen en 0/vacías desde Python cuando no.
 const conMaterialFila = f => {
+  if (soloFinos(f)) return false;               // lectura falsa: no pasa roca
   const scm = num(f.seg_con_material);
   if (scm !== null) return hayRocas(f) && scm > 0;
   const e = estadoBanda(f.estado_banda);
@@ -877,12 +931,13 @@ const conMaterialFila = f => {
 const estadoBanda = v => { const e = String(v || "").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "_");
   return e.startsWith("PARO") ? "PARO" : e.startsWith("VAC") ? "VACIO" : e.startsWith("CON") ? "CON_MATERIAL"
        : e.startsWith("SIN") ? "SIN_SENAL" : ""; };
-const estadoFila = f => { if (f._paroLargo) return "PARO"; const e = estadoBanda(f.estado_banda); if (e) return e;
+const estadoFila = f => { if (f._paroLargo) return "PARO"; const e = estadoBanda(f.estado_banda);
+  if (e) return e === "CON_MATERIAL" && soloFinos(f) ? "VACIO" : e;
   if (conMaterialFila(f)) return "CON_MATERIAL";
   return (num(f.seg_paro) || 0) > 0 && (num(f.seg_paro) || 0) >= (num(f.seg_vacio) || 0) ? "PARO" : "VACIO"; };
 const textoEstado = e => ({ CON_MATERIAL: "CON MATERIAL", VACIO: "VACÍO", PARO: "PARO", SIN_SENAL: "SIN SEÑAL" })[e] || "—";
 const tagEstado = e => `<span class="tag t-${e || "SIN"}">${textoEstado(e)}</span>`;
-const tonMinuto = f => { const tm = num(f.toneladas_minuto); if (tm !== null) return tm;
+const tonMinuto = f => { if (soloFinos(f)) return 0; const tm = num(f.toneladas_minuto); if (tm !== null) return tm;
   return conMaterialFila(f) ? (num(f.toneladas_hora) || 0) / 60 * segOperando(f) / 60 : 0; };
 const tonHoraEf = f => Math.round(tonMinuto(f) * 600) / 10;
 // ---- Ciclo productivo: del primer movimiento de la banda (arranque) al último (paro) ----
@@ -915,9 +970,10 @@ function marcarParos(lista) {
   return lista;
 }
 const segParo = f => f._paroLargo ? Math.max(0, 60 - (num(f.seg_sin_senal) || 0)) : (num(f.seg_paro) || 0);
-const segVacio = f => f._paroLargo ? 0 : (num(f.seg_vacio) || 0);
+const segVacio = f => f._paroLargo ? 0 : (num(f.seg_vacio) || 0) + (soloFinos(f) ? (num(f.seg_con_material) || 0) : 0);
+const segConMat = f => conMaterialFila(f) ? (num(f.seg_con_material) || 0) : 0;
 // "45 s con material · 15 s paro" (solo lo que tenga dato)
-const segEstados = f => [["seg_con_material", "con material"], ["seg_vacio", "vacío"], ["seg_paro", "paro"]]
+const segEstados = f => soloFinos(f) ? "lectura falsa · no cuenta" : [["seg_con_material", "con material"], ["seg_vacio", "vacío"], ["seg_paro", "paro"]]
   .map(([c, t]) => num(f[c]) ? `${Math.round(num(f[c]))} s ${t}` : null).filter(Boolean).join(" · ") || "";
 const isoDe = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
 const hoyISO = () => isoDe(new Date());
@@ -1056,7 +1112,7 @@ function dibujarResumen() {
     vacio = filas.filter(f => estadoClase(f.cumple) === "SIN").length;
   }
   const conSeg = filas.some(f => num(f.seg_con_material) !== null);
-  const conMaterial = conSeg ? filas.reduce((t, f) => t + (num(f.seg_con_material) || 0), 0) / 60
+  const conMaterial = conSeg ? filas.reduce((t, f) => t + segConMat(f), 0) / 60
                              : Math.max(0, filas.length - vacio - (paro || 0));
   // Tiempo sin registro = minutos YA CERRADOS sin renglón (el minuto actual y el anterior todavía se
   // están guardando/subiendo, por eso no cuentan) + segundos con la cámara sin señal (negra o congelada)
@@ -1082,28 +1138,21 @@ function dibujarResumen() {
     const fac = calc > 0 ? ac.ultimo.real / calc : null;
     notaCTD = `<div class="nota">CTD ${hhmm(ac.ultimo.m)} · calc. ${ac.crudo[filas.length - 1].toFixed(1)} t${fac ? ` · ×${fac.toFixed(3)}` : ""}</div>`;
   }
-  $("resumen").innerHTML = `
-    <div class="cell" style="--c:var(--cyan)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16V8h10v8M13 11h4l3 3v2h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></span><div class="k">Toneladas del día</div>
+  const ks = id => `<svg class="ki" viewBox="0 0 24 24" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const c = (col, ic, k, v, nota, dest) => `<div class="cell${dest ? " dest" : ""}" style="--c:${col}"><div class="k">${ks(ic)}${k}</div><div class="v">${v}</div><div class="nota">${nota}</div></div>`;
+  $("resumen").innerHTML =
+    `<div class="cell dest" style="--c:var(--cyan)"><div class="k">${ks("i-camion")}Toneladas</div>
       <div class="fila"><div class="v">${total.toFixed(1)}<small> t</small></div>${ac.ultimo ? '<span class="tag t-POCOS" title="Ajustado con CTD">AJ</span>' : ""}<button class="ctd" id="btnCTD" title="Calibrar toneladas del día">CTD</button></div>
-      <div class="nota">a las ${f?.hora ?? "--:--"}: ${hasta.toFixed(1)} t</div>${notaCTD}</div>
-    <div class="cell dest" style="--c:var(--cyan)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg></span><div class="k">Horario de arranque</div><div class="v">${hArr}</div>
-      <div class="nota">primer movimiento</div></div>
-    <div class="cell" style="--c:var(--bad)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6" fill="currentColor"/></svg></span><div class="k">Horario de paro</div><div class="v">${hPar}</div>
-      <div class="nota">${enMarcha ? "últ. mov. " + hhmm(cic.fin) : "banda detenida"}</div></div>
-    <div class="cell dest" style="--c:var(--ok)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg></span><div class="k">Tiempo de paro</div><div class="v">${cic.arr === null || paro === null ? "—" : duracion(cic.paroC)}</div>
-      <div class="nota">dentro del ciclo</div></div>
-    <div class="cell" style="--c:var(--paro)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15h16M6 15l2-6h8l2 6"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/></svg></span><div class="k">Tiempo en vacío</div><div class="v">${duracion(vacio)}</div>
-      <div class="nota">sin roca</div></div>
-    <div class="cell dest" style="--c:var(--warn)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15h16"/><path d="M7 15l2-4 3 1 2-3 3 6"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/></svg></span><div class="k">Tiempo con material</div><div class="v">${duracion(conMaterial)}</div>
-      <div class="nota">con roca</div></div>
-    <div class="cell" style="--c:var(--cyan)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-3-6.2M20 4v4h-4"/></svg></span><div class="k">Tiempo de ciclo productivo</div><div class="v">${ciclo === null ? "—" : duracion(ciclo)}</div>
-      <div class="nota">${ciclo === null ? "la banda no ha arrancado" : enMarcha ? "en marcha" : "paro − arranque"}</div></div>
-    <div class="cell" style="--c:var(--naranja)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><div class="k">Tiempo de paro / día</div><div class="v">${paro === null ? "—" : duracion(paro)}</div>
-      <div class="nota">${paro === null ? "requiere marcas" : "07:00 a 07:00"}</div></div>
-    <div class="cell dest" style="--c:var(--paro)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></span><div class="k">H.M.</div><div class="v">${hm === null ? "—" : duracion(hm)}</div>
-      <div class="nota">horas máquina</div></div>
-    <div class="cell" style="--c:var(--paro)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0"/><path d="M3 3l18 18"/></svg></span><div class="k">Tiempo sin registro</div><div class="v">${duracion(sinRegistro)}</div>
-      <div class="nota">${sinSenal >= 1 ? `apagado ${Math.round(faltan)} · sin señal ${Math.round(sinSenal)} min` : "programa apagado o sin señal"}</div></div>`;
+      <div class="nota">a las ${f?.hora ?? "--:--"}: ${hasta.toFixed(1)} t</div>${notaCTD}</div>` +
+    c("var(--cyan)", "i-arranque", "Arranque", hArr, "primer movimiento") +
+    c("var(--bad)", "i-paro", "Paro", enMarcha ? '<span class="txt">En marcha</span>' : hPar, enMarcha ? "últ. mov. " + hhmm(cic.fin) : cic.arr === null ? "" : "banda detenida", !enMarcha && cic.arr !== null) +
+    c("var(--naranja)", "i-cronometro", "T. paro", cic.arr === null || paro === null ? "—" : duracion(cic.paroC), "dentro del ciclo") +
+    c("#8FA9CC", "i-vacio", "En vacío", duracion(vacio), "sin roca · incl. lecturas falsas", true) +
+    c("var(--warn)", "i-consacos", "Con roca", duracion(conMaterial), "con roca") +
+    c("var(--cyan)", "i-ciclo", "Ciclo prod.", ciclo === null ? "—" : duracion(ciclo), ciclo === null ? "la banda no ha arrancado" : enMarcha ? "ahora − arranque" : "paro − arranque") +
+    c("var(--naranja)", "i-reloj", "Paro / día", paro === null ? "—" : duracion(paro), paro === null ? "requiere marcas" : "07:00 a 07:00") +
+    c("var(--violeta)", "i-maquina", "Horas máq.", hm === null ? "—" : duracion(hm), "ciclo − paro", true) +
+    c("var(--paro)", "i-wifioff", "Sin registro", duracion(sinRegistro), sinSenal >= 1 ? `apagado ${Math.round(faltan)} · sin señal ${Math.round(sinSenal)} min` : "programa apagado o sin señal");
 }
 
 // ---------- Tira del día (un trazo por minuto) ----------
@@ -1115,7 +1164,7 @@ function dibujarTira() {
   filas.forEach(f => {
     const m = f._m; if (m === null || m < rIni || m >= rFin) return;
     if (estadoFila(f) === "SIN_SENAL") return;           // cámara sin señal: se ve como hueco (sin registro)
-    g.fillStyle = !conMaterialFila(f) && estadoFila(f) === "PARO" ? css("--paro") : colorEstado(f.cumple);
+    g.fillStyle = estadoFila(f) === "PARO" && !conMaterialFila(f) ? css("--paro") : soloFinos(f) ? css("--none") : colorEstado(f.cumple);
     g.fillRect((m - rIni) * w, 0, Math.max(w - (w > 4 ? 1 : 0), 1.5 * dpr), c.height);
   });
 }
@@ -1166,15 +1215,17 @@ function seleccionar(i) {
   $("cursor").style.left = pct(m) + "%";
   $("reloj").textContent = f.hora;
 
-  const tag = s => `<span class="tag t-${estadoClase(s)}">${s || "—"}</span>`;
-  const val = (v, u) => num(v) === null ? "—" : `${num(v)}<small> ${u}</small>`;
+  const falsa = soloFinos(f);
+  const tag = s => falsa ? '<span class="tag t-FALSA">FALSA</span>' : `<span class="tag t-${estadoClase(s)}">${s || "—"}</span>`;
+  const val = (v, u) => falsa || num(v) === null ? "—" : `${num(v)}<small> ${u}</small>`;
+  const ks = id => `<svg class="ki" viewBox="0 0 24 24" aria-hidden="true"><use href="#${id}"/></svg>`;
   $("datos").innerHTML = `
-    <div class="cell" style="--c:var(--peso)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l2 12H4z"/><path d="M9 8a3 3 0 016 0"/></svg></span><div class="k">Cumplimiento por peso estimado</div><div class="fila"><div class="v">${val(f.cumplimiento_peso_est_pct, "%")}</div>${tag(f.cumple_peso_est)}</div></div>
-    <div class="cell" style="--c:var(--conteo)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h3M5 12h3M5 18h3M11 6h8M11 12h8M11 18h8"/></svg></span><div class="k">Cumplimiento por conteo</div><div class="fila"><div class="v">${val(f.cumplimiento_conteo_pct, "%")}</div>${tag(f.cumple_conteo)}</div></div>
-    <div class="cell" style="--c:var(--cyan)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-5"/></svg></span><div class="k">Toneladas por hora</div><div class="v">${val(tonHoraEf(f), "t/h")}</div>
-      <div class="nota">${tonMinuto(f).toFixed(2)} t/min</div></div>
-    <div class="cell" style="--c:var(--ok)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="6" rx="3"/><circle cx="7" cy="12" r="1.2" fill="currentColor"/><circle cx="17" cy="12" r="1.2" fill="currentColor"/></svg></span><div class="k">Estado de la banda</div><div class="fila">${tagEstado(estadoFila(f))}</div>
-      <div class="nota">${segEstados(f)}</div></div>`;
+    <div class="estado-card" id="estadoCard"></div>
+    <div class="cell" style="--c:var(--peso)"><div class="k">${ks("i-meta")}Peso est.</div><div class="fila"><div class="v">${val(f.cumplimiento_peso_est_pct, "%")}</div>${tag(f.cumple_peso_est)}</div></div>
+    <div class="cell" style="--c:var(--conteo)"><div class="k">${ks("i-lista")}Conteo</div><div class="fila"><div class="v">${val(f.cumplimiento_conteo_pct, "%")}</div>${tag(f.cumple_conteo)}</div></div>
+    <div class="cell" style="--c:var(--cyan)"><div class="k">${ks("i-veloc")}t/h</div><div class="v">${val(tonHoraEf(f), "t/h")}</div>
+      <div class="nota">${falsa ? "lectura falsa · 0 t" : tonMinuto(f).toFixed(2) + " t/min · " + textoEstado(estadoFila(f)).toLowerCase()}</div></div>`;
+  dibujarEstado();
   $("alerta").textContent = f.alerta ? "Alerta: " + f.alerta : "";
   $("alerta").title = $("alerta").textContent;
   dibujarToneladas();
@@ -1196,6 +1247,54 @@ function seleccionar(i) {
   if (graf2) graf2.update("none");
   if (graf3) graf3.update("none");
 }
+
+// ---------- Estado de la banda (parpadea y pita en PARO), igual que Saco sucio ----------
+const ESTADOS_TXT = { CON_MATERIAL: "CON MATERIAL", VACIO: "EN VACÍO", PARO: "PARO", SIN_SENAL: "SIN SEÑAL" };
+let estadoAnterior = null, ultimoPitido = 0;
+function dibujarEstado() {
+  const card = $("estadoCard"); if (!card || !filas.length) return;
+  const ult = filas[filas.length - 1];
+  const esHoy = $("fecha").value === jornadaHoy();
+  const atraso = esHoy ? minutoJornadaAhora() - ult._m : null;
+  const vivo = esHoy && atraso <= 3;                     // hay dato de hace 3 min o menos = "ahora"
+  const f = vivo ? ult : filas[idx];
+  let e = esHoy && !vivo ? "SIN_SENAL" : estadoFila(f) || "SIN_SENAL", nota = "";
+  // desde cuándo está en paro (se recorre hacia atrás mientras siga en PARO)
+  let ini = null;
+  if (e === "PARO") { const k = filas.indexOf(f); ini = f._m; for (let i = k; i >= 0 && estadoFila(filas[i]) === "PARO"; i--) ini = filas[i]._m; }
+  if (e === "PARO") nota = `desde ${hhmm(ini)} · ${Math.max(1, f._m - ini + 1)} min`;
+  else if (e === "VACIO") nota = soloFinos(f) ? "sin roca (lectura falsa)" : "banda corriendo sin roca";
+  else if (e === "CON_MATERIAL") nota = `${tonHoraEf(f)} t/h`;
+  else nota = esHoy ? `sin datos hace ${atraso} min: internet, PC o cámara` : "cámara sin señal";
+  card.className = "estado-card " + e;
+  card.innerHTML = `<div class="k">BANDA · ${vivo ? "AHORA" : f.hora}</div><div class="grande">${ESTADOS_TXT[e] || e}</div><div class="nota">${nota}</div>`;
+  // aviso grande y pitido solo con lo que pasa en este momento
+  const paroVivo = vivo && e === "PARO";
+  $("alertaParo").classList.toggle("hidden", !paroVivo);
+  if (paroVivo) $("paroTxt").textContent = `desde ${hhmm(ini)}`;
+  if (paroVivo && (estadoAnterior !== "PARO" || Date.now() - ultimoPitido > 5 * 60000)) { pitar(); ultimoPitido = Date.now(); }
+  if (vivo) estadoAnterior = e;
+}
+let audio = null, sonidoOn = true;
+try { sonidoOn = localStorage.getItem("tb06_sonido") !== "0"; } catch (e) {}
+function pitar() {
+  if (!sonidoOn) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === "suspended") audio.resume();
+    [0, .35, .7].forEach(t => { const o = audio.createOscillator(), g = audio.createGain();
+      o.type = "square"; o.frequency.value = 880; g.gain.setValueAtTime(.0001, audio.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(.25, audio.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + t + .25);
+      o.connect(g).connect(audio.destination); o.start(audio.currentTime + t); o.stop(audio.currentTime + t + .27); });
+  } catch (e) {}
+}
+function pintarSonido() { $("sonido").textContent = sonidoOn ? "🔔 Pitido" : "🔕 Sin pitido"; $("sonido").setAttribute("aria-pressed", sonidoOn); }
+$("sonido").onclick = () => { sonidoOn = !sonidoOn; try { localStorage.setItem("tb06_sonido", sonidoOn ? "1" : "0"); } catch (e) {}
+  pintarSonido(); if (sonidoOn) { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); pitar(); } };
+// El navegador solo deja sonar después de que tocas la página: el primer clic deja listo el pitido
+addEventListener("pointerdown", () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) {} }, { once: true });
+pintarSonido();
+setInterval(() => { if (tableroActivo() && filas.length) dibujarEstado(); }, 30000);   // revisa cada 30 s aunque no lleguen datos
 
 // ---------- Gráficas ----------
 Chart.defaults.font.family = '"Barlow", system-ui, sans-serif';
@@ -1249,20 +1348,22 @@ function dibujarPromedio() {
   grafProm = dibujarCurvaEn("curvaProm", grafProm, prom);
 }
 
-// ---- Lecturas falsas: solo marcan 1/4" y/o finos (de 5" a 1/2" todo en 0) = no pasan rocas ----
-// Esos minutos no se grafican en la curva en línea y no entran al promedio ni a las curvas de 60 min.
-const MALLAS_ROCA = MALLAS.filter(m => m[0] !== "1_4in" && m[0] !== "FINOS");   // 5" a 1/2"
-const UMBRAL_ROCA = 0.5;   // % mínimo (peso o conteo) entre 5" y 1/2" para considerar que sí pasan rocas
+// ---- LECTURAS FALSAS: la cámara "ve" piedra chica (1/2", 1/4" o finos) pero no hay roca de 5" a 3/4" ----
+// Pasa con la banda vacía: polvo, brillos o la textura de la banda se cuentan como piedras chicas
+// (ej. 87 % en 1/2" y 0 % en todo lo grande). Esos minutos NO son material: no se grafican, no suman
+// toneladas, ni tiempo con material, ni cumplimiento, ni promedios; cuentan como banda en vacío.
+const MALLAS_ROCA = MALLAS.filter(m => !["1_2in", "1_4in", "FINOS"].includes(m[0]));   // 5" a 3/4"
+const UMBRAL_ROCA = 5;     // % mínimo (peso o conteo) de 5" a 3/4" para considerar que sí pasa roca
 const soloFinos = f => {
   if (!f || !hayRocas(f)) return false;
   const suma = p => MALLAS_ROCA.reduce((t, m) => t + (num(f[p + m[0]]) || 0), 0);
   return suma("peso_est_") < UMBRAL_ROCA && suma("conteo_") < UMBRAL_ROCA;
 };
-const curvaValida = f => conMaterialFila(f) && !soloFinos(f);
+const curvaValida = f => conMaterialFila(f);
 
 function dibujarCurva(f) {
   if (soloFinos(f)) {
-    $("foto").textContent = 'Sin rocas: lectura solo en 1/4" y finos · no se grafica ni se promedia';
+    $("foto").textContent = 'Lectura falsa: sin roca de 5" a 3/4" · no se grafica, no suma toneladas ni promedios';
     graf1 = dibujarCurvaEn("curva", graf1, {}); return;
   }
   graf1 = dibujarCurvaEn("curva", graf1, f);
@@ -1602,7 +1703,8 @@ async function descargarExcel() {
       MALLAS.forEach(m => { o[`% peso ${m[1]} (${m[2]})`] = n(f["peso_est_" + m[0]]); });
       MALLAS.forEach(m => { o[`% conteo ${m[1]} (${m[2]})`] = n(f["conteo_" + m[0]]); });
       o["Segundos en movimiento"] = +segMov(f).toFixed(0);
-      o["Segundos con material"] = n(f.seg_con_material);
+      o["Segundos con material"] = num(f.seg_con_material) === null ? null : segConMat(f);
+      o["Lectura falsa (sin roca 5\" a 3/4\")"] = soloFinos(f) ? "SÍ" : "";
       o["Segundos de paro"] = f._paroLargo ? segParo(f) : n(f.seg_paro);
       o["Segundos sin señal de cámara"] = n(f.seg_sin_senal);
       o["Segundos en vacío"] = f._paroLargo ? 0 : n(f.seg_vacio);
@@ -1625,7 +1727,7 @@ async function descargarExcel() {
       r["Toneladas ajustadas (CTD)"] = acum.get(f)[1];
       r["Minutos con registro"]++;
       if (!conMaterialFila(f)) r["Minutos sin material"]++;
-      r["Minutos con material"] += num(f.seg_con_material) !== null ? (n(f.seg_con_material) || 0) / 60 : (conMaterialFila(f) ? segOperando(f) / 60 : 0);
+      r["Minutos con material"] += num(f.seg_con_material) !== null ? segConMat(f) / 60 : (conMaterialFila(f) ? segOperando(f) / 60 : 0);
       r["Tiempo de paro / día (min)"] += segParo(f) / 60;
       r["Minutos en vacío"] += segVacio(f) / 60;
       if (estadoClase(f.cumple_peso_est) === "SI") r["Minutos que cumplen (peso)"]++;
@@ -1778,7 +1880,7 @@ function aplicarSeleccion() {
   }
   // Detiene lecturas y refrescos del tablero mientras se ve un aviso
   clearInterval(timer); clearInterval(timerImg); clearInterval(timerVivo);
-  $("live").classList.remove("on");
+  $("live").classList.remove("on"); $("alertaParo").classList.add("hidden");
   const habil = p && p.estado === "habilitado";
   $("aviso").classList.toggle("ok", !!habil);
   $("avisoRuta").innerHTML = `Región <b>${REGION}</b> · Planta <b>${plantaNombre()}</b>` + (p ? ` · <b>${p.area}</b>` : "");
